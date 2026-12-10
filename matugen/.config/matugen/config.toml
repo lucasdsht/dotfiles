@@ -1,0 +1,32 @@
+[config]
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/quickshell-colors.qml"
+output_path = "~/.config/quickshell/theme/Colors.qml"
+post_hook = "qs kill; setsid -f qs -p ~/.config/quickshell >/dev/null 2>&1 < /dev/null"
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty-colors.conf"
+output_path = "~/.config/kitty/colors-matugen.conf"
+post_hook = "kitty @ --to unix:/tmp/kitty-socket set-colors -a ~/.config/kitty/colors-matugen.conf"
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk3-colors.css"
+output_path = "~/.config/gtk-3.0/gtk.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk4-colors.css"
+output_path = "~/.config/gtk-4.0/gtk.css"
+
+[templates.vscode-raw]
+input_path = "~/.config/matugen/templates/vscode-colors"
+output_path = "~/.cache/matugen/vscode-colors"
+
+[templates.vscode-json]
+input_path = "~/.config/matugen/templates/vscode-colors.json"
+output_path = "~/.cache/matugen/vscode-colors.json"
+
+[templates.firefox_websites]
+input_path = "~/.config/matugen/templates/firefox_websites.css"
+output_path = "~/.config/matugen/generated/firefox_websites.css"
+
