@@ -86,7 +86,7 @@ ShellRoot {
         function close(): void  { pill.close() }
     }
 
-    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard | appearance)
+    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard | appearance | clipboard)
     // Brightness OSD:      qs ipc call pill brightness        (after brightnessctl changes it)
     // Current mode:        qs ipc call pill mode
     IpcHandler {

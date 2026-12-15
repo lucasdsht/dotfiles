@@ -35,4 +35,5 @@ Singleton {
     readonly property string cpu:         String.fromCodePoint(0xF0EE0)
     readonly property string memory:      String.fromCodePoint(0xF035B)
     readonly property string disk:        String.fromCodePoint(0xF02CA)
+    readonly property string clipboard:   String.fromCodePoint(0xF0147)
 }

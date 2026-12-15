@@ -29,13 +29,22 @@ PanelWindow {
     readonly property int osdDuration: 1400
     readonly property int toastDuration: 5000 // when the app doesn't say
 
+    // ---- motion ----
+    // 1 = default; 0.5 = twice as slow (good for watching the morph), 2 = snappier
+    readonly property real animSpeed: 1.0
+    readonly property real springStiffness: 190 * animSpeed * animSpeed
+    readonly property real springDamping: 0.72      // < 1 overshoots a little
+    readonly property int contentOutMs: Math.round(90 / animSpeed)
+    readonly property int contentDelayMs: Math.round(110 / animSpeed) // let the shape move first
+    readonly property int contentInMs: Math.round(260 / animSpeed)
+
     // The Notifications service (history, DND, toast queue)
     required property var notifications
     // The Wallpaper service (set wallpaper, apply presets)
     required property var wallpaper
 
     // ---- state ----
-    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance
+    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -83,6 +92,7 @@ PanelWindow {
              : name === "notifications" ? notifSurface
              : name === "dashboard" ? dashSurface
              : name === "appearance" ? appearance
+             : name === "clipboard" ? clipboard
              : null
     }
 
@@ -201,10 +211,12 @@ PanelWindow {
     Timer { id: hoverOut; interval: win.leaveDelay; onTriggered: win.hoverOpen = false }
 
     // ---- springs ----
-    Spring { id: springW; target: win.targetSize.width }
-    Spring { id: springH; target: win.hidden ? 0 : win.targetSize.height }
-    Spring { id: springR; target: win.targetRadius; damping: 1 }
-    Spring { id: springY; target: win.hidden ? -win.restH - win.topGap : win.topGap; damping: 1 }
+    Spring { id: springW; target: win.targetSize.width;  stiffness: win.springStiffness; damping: win.springDamping }
+    Spring { id: springH; target: win.hidden ? 0 : win.targetSize.height
+             stiffness: win.springStiffness * 0.9; damping: win.springDamping }   // height lags a touch
+    Spring { id: springR; target: win.targetRadius; stiffness: win.springStiffness; damping: 1 }
+    Spring { id: springY; target: win.hidden ? -win.restH - win.topGap : win.topGap
+             stiffness: win.springStiffness; damping: 1 }
 
     Rectangle {
         id: pill
@@ -229,15 +241,47 @@ PanelWindow {
         }
 
         // A face is visible only in its own mode; it fades instead of popping.
+        // A face is shown only in its own mode. Leaving: quick fade. Entering:
+        // wait for the shape to start morphing, then fade in while sliding
+        // down and scaling up a little from the top edge.
         component Face: Item {
+            id: face
             property string forMode
             readonly property bool shown: win.mode === forMode
+            property real slide: -8
+
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            opacity: shown ? 1 : 0
+            transformOrigin: Item.Top
+            transform: Translate { y: face.slide }
+
+            opacity: 0
+            scale: 0.95
             visible: opacity > 0
             enabled: shown
-            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+            states: State {
+                name: "shown"
+                when: face.shown
+                PropertyChanges { face.opacity: 1; face.scale: 1; face.slide: 0 }
+            }
+
+            transitions: [
+                Transition {
+                    to: "shown"
+                    SequentialAnimation {
+                        PauseAnimation { duration: win.contentDelayMs }
+                        ParallelAnimation {
+                            NumberAnimation { property: "opacity"; duration: win.contentInMs; easing.type: Easing.OutCubic }
+                            NumberAnimation { properties: "scale,slide"; duration: win.contentInMs; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+                        }
+                    }
+                },
+                Transition {
+                    from: "shown"
+                    NumberAnimation { properties: "opacity,scale,slide"; duration: win.contentOutMs; easing.type: Easing.InCubic }
+                }
+            ]
         }
 
         // ---------- rest ----------
@@ -418,6 +462,13 @@ PanelWindow {
             width: launcher.implicitWidth
             height: launcher.implicitHeight
             LauncherSurface { id: launcher; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "clipboard"
+            width: clipboard.implicitWidth
+            height: clipboard.implicitHeight
+            ClipboardSurface { id: clipboard; anchors.fill: parent; onDone: win.close() }
         }
 
         Face {

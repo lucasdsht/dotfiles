@@ -9,8 +9,12 @@ QtObject {
     id: root
 
     property real target: 0
-    property real value: target
+    // Start at the target, but as a one-time assignment: a binding
+    // (`value: target`) would make value jump along with every target change
+    // and the spring would never move.
+    property real value: 0
     property real velocity: 0
+    Component.onCompleted: value = target
 
     property real stiffness: 320    // higher = faster
     property real damping: 0.78     // 1 = no overshoot, lower = bouncier
