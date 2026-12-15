@@ -20,4 +20,8 @@ Singleton {
     readonly property string logout:      String.fromCodePoint(0xF0343)
     readonly property string restart:     String.fromCodePoint(0xF0709)
     readonly property string power:       String.fromCodePoint(0xF0425)
+    readonly property string bell:        String.fromCodePoint(0xF009A)
+    readonly property string bellOff:     String.fromCodePoint(0xF009B)
+    readonly property string close:       String.fromCodePoint(0xF0156)
+    readonly property string clearAll:    String.fromCodePoint(0xF0B5C)
 }

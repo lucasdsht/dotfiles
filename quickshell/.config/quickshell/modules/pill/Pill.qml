@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import QtQuick
 import "../../theme"
@@ -26,15 +27,24 @@ PanelWindow {
     readonly property int hoverDelay: 120     // ms before hover expands
     readonly property int leaveDelay: 350     // ms before it shrinks back
     readonly property int osdDuration: 1400
+    readonly property int toastDuration: 5000 // when the app doesn't say
+
+    // The Notifications service (history, DND, toast queue)
+    required property var notifications
 
     // ---- state ----
-    property string surface: ""               // "" | "launcher" | "power"
+    property string surface: ""               // "" | "launcher" | "power" | "notifications"
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
+    property bool pointerInside: false
+
+    // The oldest queued notification is shown as a toast
+    readonly property var toast: notifications.queue.length > 0 ? notifications.queue[0] : null
 
     readonly property string mode: surface !== "" ? surface
                                  : osdKind !== "" ? "osd"
+                                 : toast ? "toast"
                                  : hoverOpen ? "hover" : "rest"
 
     readonly property bool hidden: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
@@ -55,7 +65,10 @@ PanelWindow {
     }
 
     function surfaceItem(name) {
-        return name === "launcher" ? launcher : name === "power" ? power : null
+        return name === "launcher" ? launcher
+             : name === "power" ? power
+             : name === "notifications" ? notifSurface
+             : null
     }
 
     // Target size for each mode
@@ -64,12 +77,13 @@ PanelWindow {
         case "rest":     return Qt.size(restFace.implicitWidth + 2 * padX, restH)
         case "hover":    return Qt.size(hoverFace.implicitWidth + 2 * padX, hoverH)
         case "osd":      return Qt.size(280, hoverH)
+        case "toast":    return Qt.size(toastFace.width, toastFace.height)
         default:         const s = win.surfaceItem(win.mode)
                          return s ? Qt.size(s.implicitWidth, s.implicitHeight) : Qt.size(200, restH)
         }
     }
     readonly property real targetRadius: win.mode === "rest" || win.mode === "hover" || win.mode === "osd"
-                                         ? win.targetSize.height / 2 : 24
+                                         ? win.targetSize.height / 2 : 22
 
     // ---- window ----
     // Full-screen overlay so a click anywhere can close a surface. The mask keeps
@@ -132,6 +146,22 @@ PanelWindow {
         }
     }
 
+    // Toast lifetime: the app's timeout, or toastDuration. A critical one stays
+    // until dismissed, unless others are waiting: then it gives way after
+    // criticalDuration (it's still in the history). Hovering the pill pauses it.
+    readonly property int criticalDuration: 10000
+    readonly property bool toastCritical: !!win.toast && win.toast.urgency === NotificationUrgency.Critical
+    Timer {
+        id: toastTimer
+        interval: win.toastCritical ? win.criticalDuration
+                : win.toast && win.toast.expireTimeout > 0 ? win.toast.expireTimeout
+                : win.toastDuration
+        running: !!win.toast && !win.pointerInside && win.mode === "toast"
+                 && (!win.toastCritical || win.notifications.queue.length > 1)
+        onTriggered: win.notifications.dismissPopup(win.toast)
+    }
+    onToastChanged: toastTimer.restart()
+
     Timer {
         id: osdTimer
         interval: win.osdDuration
@@ -169,14 +199,15 @@ PanelWindow {
         width: Math.max(0, springW.value)
         height: Math.max(0, springH.value)
         radius: Math.min(springR.value, height / 2)
-        // translucent at rest, opaque when a surface sits over windows
-        color: Qt.alpha(Colors.background, win.surface !== "" ? 1 : 0.94)
+        // translucent while small, opaque when a toast or surface sits over windows
+        color: Qt.alpha(Colors.background, win.mode === "rest" || win.mode === "hover" || win.mode === "osd" ? 0.94 : 1)
         border.width: 1
         border.color: Qt.alpha(Colors.border, 0.5)
         clip: true
 
         HoverHandler {
             onHoveredChanged: {
+                win.pointerInside = hovered
                 if (hovered) { hoverOut.stop(); if (win.surface === "") hoverIn.restart() }
                 else         { hoverIn.stop();  hoverOut.restart() }
             }
@@ -208,6 +239,14 @@ PanelWindow {
                 spacing: 14
                 Workspaces { anchors.verticalCenter: parent.verticalCenter }
                 PillText { text: Status.time; font.bold: true }
+
+                // unread notifications
+                Rectangle {
+                    visible: win.notifications.unseen > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 6; height: 6; radius: 3
+                    color: Colors.accent
+                }
             }
         }
 
@@ -254,6 +293,11 @@ PanelWindow {
                         icon: Status.batteryIcon
                         label: Math.round(Status.batteryLevel * 100) + "%"
                         warn: Status.batteryLevel < 0.2 && !Status.charging
+                    }
+                    PillButton {
+                        icon: win.notifications.doNotDisturb ? Icons.bellOff : Icons.bell
+                        label: win.notifications.unseen > 0 ? String(win.notifications.unseen) : ""
+                        onClicked: win.open("notifications")
                     }
                     PillButton {
                         icon: Icons.power
@@ -306,12 +350,57 @@ PanelWindow {
             }
         }
 
+        // ---------- toast ----------
+        Face {
+            id: toastFace
+            forMode: "toast"
+            width: 400
+            height: toastCard.implicitHeight + 28
+
+            NotifCard {
+                id: toastCard
+                anchors.fill: parent
+                anchors.margins: 14
+                // keep the last one while fading out so the card doesn't go blank
+                property var last: null
+                notification: win.toast || last
+                arrived: win.notifications.arrivedAt(notification)
+                visible: !!notification
+                onNotificationChanged: if (win.toast) last = win.toast
+                onActivated: { win.notifications.activate(notification); win.notifications.dismissPopup(notification) }
+                onClosed: win.notifications.dismissPopup(notification)
+            }
+
+            // more waiting behind this one
+            PillText {
+                visible: win.notifications.queue.length > 1
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 10
+                text: "+" + (win.notifications.queue.length - 1)
+                muted: true
+                font.pixelSize: 11
+            }
+        }
+
         // ---------- surfaces ----------
         Face {
             forMode: "launcher"
             width: launcher.implicitWidth
             height: launcher.implicitHeight
             LauncherSurface { id: launcher; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "notifications"
+            width: notifSurface.implicitWidth
+            height: notifSurface.implicitHeight
+            NotificationsSurface {
+                id: notifSurface
+                anchors.fill: parent
+                notifications: win.notifications
+                onDone: win.close()
+            }
         }
 
         Face {

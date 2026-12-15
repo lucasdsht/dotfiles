@@ -321,6 +321,7 @@ hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call logout toggle"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lockscreen lock"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call theme toggle"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call pill toggle notifications"))
 
 
 

@@ -8,6 +8,7 @@ ShellRoot {
     // The pill at the top centre: workspaces, clock, status, launcher, power menu.
     Pill {
         id: pill
+        notifications: notifications
     }
 
     Notifications {
@@ -92,7 +93,7 @@ ShellRoot {
         function close(): void  { pill.close() }
     }
 
-    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power)
+    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications)
     // Brightness OSD:      qs ipc call pill brightness        (after brightnessctl changes it)
     // Current mode:        qs ipc call pill mode
     IpcHandler {
