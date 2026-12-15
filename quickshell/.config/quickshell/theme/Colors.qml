@@ -47,6 +47,19 @@ Singleton {
     readonly property string fontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontSize:      13
 
+    readonly property var keys: ["background", "surface", "surfaceAlt", "border", "text",
+                                 "textMuted", "accent", "danger", "warning", "success"]
+
+    // The theme from theme.json. While previewing, the visible colors differ
+    // from this and endPreview() goes back to it.
+    property var committed: ({})
+    property bool previewing: false
+
+    function setAll(t) {
+        for (const k of root.keys)
+            if (typeof t[k] === "string" && t[k].length > 0) root[k] = t[k]
+    }
+
     function apply(raw) {
         let t
         try {
@@ -56,10 +69,45 @@ Singleton {
             console.warn("Colors: ignoring unparsable theme.json:", e)
             return
         }
-        const keys = ["background", "surface", "surfaceAlt", "border", "text",
-                      "textMuted", "accent", "danger", "warning", "success"]
-        for (const k of keys)
-            if (typeof t[k] === "string" && t[k].length > 0) root[k] = t[k]
+        root.committed = t
+        root.previewing = false
+        root.setAll(t)
+    }
+
+    // Show a theme in the shell only (nothing is written, kitty/GTK don't change)
+    function preview(t) {
+        if (!t) return
+        root.previewing = true
+        root.setAll(t)
+    }
+
+    function endPreview() {
+        if (!root.previewing) return
+        root.previewing = false
+        root.setAll(root.committed)
+    }
+
+    // Turn matugen color data (a preset file, or `matugen --json hex` output)
+    // into the shell's color keys. Same mapping as templates/quickshell-theme.json.
+    function fromMatugen(m) {
+        const c = m && m.colors
+        if (!c) return null
+        const pick = (name) => {
+            const v = c[name] && (c[name].default || c[name].dark)
+            return v ? (v.hex || v.color) : undefined
+        }
+        return {
+            background: pick("background"),
+            surface:    pick("surface_container"),
+            surfaceAlt: pick("surface_container_high"),
+            border:     pick("outline"),
+            text:       pick("on_background"),
+            textMuted:  pick("on_surface_variant"),
+            accent:     pick("primary"),
+            danger:     pick("error"),
+            warning:    "#e0af68",
+            success:    "#9ece6a"
+        }
     }
 
     FileView {

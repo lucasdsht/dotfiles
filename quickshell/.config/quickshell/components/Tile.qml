@@ -2,14 +2,14 @@ import QtQuick
 import "../theme"
 
 // Hoverable rounded rectangle + centered label + click, used for
-// toggle/action buttons across Dashboard, LogoutMenu, and Wallpaper.
+// toggle/action buttons across Dashboard and Wallpaper.
 Rectangle {
     id: root
 
     property string label: ""
     property bool active: false  // e.g. Dashboard's DND-on state
     property bool danger: false  // e.g. Dashboard's Power button red hover
-    property color idleColor: Colors.background  // e.g. LogoutMenu uses "transparent"
+    property color idleColor: Colors.background
 
     signal clicked()
 

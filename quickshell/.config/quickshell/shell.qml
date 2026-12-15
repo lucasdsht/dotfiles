@@ -1,17 +1,13 @@
 import Quickshell
 import Quickshell.Io
 import "./modules"
+import "./modules/pill"
 import "./theme"
 
 ShellRoot {
-    // Always visible, click-through. This is the only thing on
-    // screen besides your wallpaper until you press a keybind.
-    Clock {
-        id: clock
-    }
-
-    LogoutMenu {
-        id: logoutMenu
+    // The pill at the top centre: workspaces, clock, status, launcher, power menu.
+    Pill {
+        id: pill
     }
 
     Notifications {
@@ -31,14 +27,20 @@ ShellRoot {
         id: wallpaper
     }
 
-    Launcher {
-        id: launcher
+    ThemeSwitcher {
+        id: themeSwitcher
+        wallpaper: wallpaper
     }
 
+    // Theme picker:  qs ipc call theme toggle
+    //   Hyprland:    bind = $mod, T, exec, qs ipc call theme toggle
     // Live theme:  qs ipc call theme preset tokyo-night
     //              qs ipc call theme get accent
     IpcHandler {
         target: "theme"
+        function toggle(): void { themeSwitcher.toggle() }
+        function open(): void   { themeSwitcher.show() }
+        function close(): void  { themeSwitcher.hide() }
         function preset(id: string): void { wallpaper.applyScheme(id) }
         function get(key: string): string { return String(Colors[key]) }
     }
@@ -55,9 +57,9 @@ ShellRoot {
     // Toggle from Hyprland:     bind = $mod, X, exec, qs ipc call logout toggle
     IpcHandler {
         target: "logout"
-        function toggle(): void { logoutMenu.toggle() }
-        function open(): void   { logoutMenu.show() }
-        function close(): void  { logoutMenu.hide() }
+        function toggle(): void { pill.toggle("power") }
+        function open(): void   { pill.open("power") }
+        function close(): void  { pill.close() }
     }
 
     // Toggle from a terminal:   qs ipc call dashboard toggle
@@ -83,13 +85,22 @@ ShellRoot {
     }
 
     // Toggle from a terminal:   qs ipc call launcher toggle
-    // Hyprland keybind (replace your rofi bind with this):
-    //   bind = $mod, Space, exec, qs ipc call launcher toggle
     IpcHandler {
         target: "launcher"
-        function toggle(): void { launcher.toggle() }
-        function open(): void   { launcher.show() }
-        function close(): void  { launcher.hide() }
+        function toggle(): void { pill.toggle("launcher") }
+        function open(): void   { pill.open("launcher") }
+        function close(): void  { pill.close() }
+    }
+
+    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power)
+    // Brightness OSD:      qs ipc call pill brightness        (after brightnessctl changes it)
+    // Current mode:        qs ipc call pill mode
+    IpcHandler {
+        target: "pill"
+        function toggle(name: string): void { pill.toggle(name) }
+        function close(): void { pill.close() }
+        function brightness(): void { pill.showBrightness() }
+        function mode(): string { return pill.mode + " " + Math.round(pill.targetSize.width) + "x" + Math.round(pill.targetSize.height) }
     }
 
     // Clear history:            qs ipc call notifications clear

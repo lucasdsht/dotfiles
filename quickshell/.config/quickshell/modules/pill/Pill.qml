@@ -1,0 +1,374 @@
+pragma ComponentBehavior: Bound
+
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import QtQuick
+import "../../theme"
+
+// The whole shell is this one pill at the top centre. It morphs between:
+//   rest     workspaces + clock
+//   hover    + date, volume, network, battery     (mouse over it)
+//   osd      volume / brightness level            (for a moment after a change)
+//   surface  launcher, power menu, ...            (opened by keybind or click)
+// Width, height and corner radius each follow a spring, and every face is laid
+// out at its final size and revealed by the clipping pill, so text never
+// re-wraps during the morph.
+PanelWindow {
+    id: win
+
+    // ---- tuning ----
+    readonly property int topGap: 8
+    readonly property int restH: 32
+    readonly property int hoverH: 40
+    readonly property int padX: 16
+    readonly property int hoverDelay: 120     // ms before hover expands
+    readonly property int leaveDelay: 350     // ms before it shrinks back
+    readonly property int osdDuration: 1400
+
+    // ---- state ----
+    property string surface: ""               // "" | "launcher" | "power"
+    property string osdKind: ""               // "" | "volume" | "brightness"
+    property real osdValue: 0
+    property bool hoverOpen: false
+
+    readonly property string mode: surface !== "" ? surface
+                                 : osdKind !== "" ? "osd"
+                                 : hoverOpen ? "hover" : "rest"
+
+    readonly property bool hidden: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
+
+    function open(name) {
+        win.surface = name
+        win.hoverOpen = false
+        const s = win.surfaceItem(name)
+        if (s) s.reset()
+    }
+    function close() { win.surface = "" }
+    function toggle(name) { win.surface === name ? win.close() : win.open(name) }
+
+    function showOsd(kind, value) {
+        win.osdKind = kind
+        win.osdValue = Math.max(0, Math.min(1, value))
+        osdTimer.restart()
+    }
+
+    function surfaceItem(name) {
+        return name === "launcher" ? launcher : name === "power" ? power : null
+    }
+
+    // Target size for each mode
+    readonly property size targetSize: {
+        switch (win.mode) {
+        case "rest":     return Qt.size(restFace.implicitWidth + 2 * padX, restH)
+        case "hover":    return Qt.size(hoverFace.implicitWidth + 2 * padX, hoverH)
+        case "osd":      return Qt.size(280, hoverH)
+        default:         const s = win.surfaceItem(win.mode)
+                         return s ? Qt.size(s.implicitWidth, s.implicitHeight) : Qt.size(200, restH)
+        }
+    }
+    readonly property real targetRadius: win.mode === "rest" || win.mode === "hover" || win.mode === "osd"
+                                         ? win.targetSize.height / 2 : 24
+
+    // ---- window ----
+    // Full-screen overlay so a click anywhere can close a surface. The mask keeps
+    // it click-through: only the pill takes input, or the whole screen while a
+    // surface is open (the catcher below then closes it).
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.namespace: "quickshell:pill"
+    WlrLayershell.keyboardFocus: win.surface !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    mask: Region { item: win.surface !== "" ? catcher : pill }
+
+    MouseArea {
+        id: catcher
+        anchors.fill: parent
+        onClicked: win.close()
+    }
+
+    // Reserves the strip under the pill so windows start below it.
+    // Takes no input (empty mask) and draws nothing.
+    PanelWindow {
+        anchors { top: true; left: true; right: true }
+        implicitHeight: 1
+        exclusiveZone: win.restH + win.topGap
+        color: "transparent"
+        mask: Region {}
+        WlrLayershell.layer: WlrLayer.Bottom
+        WlrLayershell.namespace: "quickshell:pill-zone"
+    }
+
+    // ---- volume OSD: only on real changes, not when the value first arrives ----
+    property real _lastVolume: -1
+    property bool _lastMuted: false
+
+    Connections {
+        target: Status.audioReady ? Status.sink.audio : null
+        function onVolumeChanged() {
+            const v = Status.volume
+            if (win._lastVolume >= 0 && Math.abs(v - win._lastVolume) > 0.004)
+                win.showOsd("volume", v)
+            win._lastVolume = v
+        }
+        function onMutedChanged() {
+            if (win._lastVolume >= 0 && Status.muted !== win._lastMuted)
+                win.showOsd("volume", Status.muted ? 0 : Status.volume)
+            win._lastMuted = Status.muted
+        }
+    }
+    // Seed the last-known values once audio is available
+    Timer {
+        interval: 500
+        running: win._lastVolume < 0
+        repeat: true
+        onTriggered: if (Status.audioReady) {
+            win._lastVolume = Status.volume
+            win._lastMuted = Status.muted
+        }
+    }
+
+    Timer {
+        id: osdTimer
+        interval: win.osdDuration
+        onTriggered: win.osdKind = ""
+    }
+
+    // brightnessctl -m prints: device,class,current,percent%,max
+    Process {
+        id: brightnessRead
+        command: ["brightnessctl", "-m"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const pct = parseInt((this.text.split(",")[3] || "").replace("%", ""))
+                if (!isNaN(pct)) win.showOsd("brightness", pct / 100)
+            }
+        }
+    }
+    function showBrightness() { brightnessRead.running = true }
+
+    // ---- hover with a small delay both ways ----
+    Timer { id: hoverIn;  interval: win.hoverDelay; onTriggered: win.hoverOpen = true }
+    Timer { id: hoverOut; interval: win.leaveDelay; onTriggered: win.hoverOpen = false }
+
+    // ---- springs ----
+    Spring { id: springW; target: win.targetSize.width }
+    Spring { id: springH; target: win.hidden ? 0 : win.targetSize.height }
+    Spring { id: springR; target: win.targetRadius; damping: 1 }
+    Spring { id: springY; target: win.hidden ? -win.restH - win.topGap : win.topGap; damping: 1 }
+
+    Rectangle {
+        id: pill
+
+        x: Math.round((win.width - width) / 2)
+        y: springY.value
+        width: Math.max(0, springW.value)
+        height: Math.max(0, springH.value)
+        radius: Math.min(springR.value, height / 2)
+        // translucent at rest, opaque when a surface sits over windows
+        color: Qt.alpha(Colors.background, win.surface !== "" ? 1 : 0.94)
+        border.width: 1
+        border.color: Qt.alpha(Colors.border, 0.5)
+        clip: true
+
+        HoverHandler {
+            onHoveredChanged: {
+                if (hovered) { hoverOut.stop(); if (win.surface === "") hoverIn.restart() }
+                else         { hoverIn.stop();  hoverOut.restart() }
+            }
+        }
+
+        // A face is visible only in its own mode; it fades instead of popping.
+        component Face: Item {
+            property string forMode
+            readonly property bool shown: win.mode === forMode
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            opacity: shown ? 1 : 0
+            visible: opacity > 0
+            enabled: shown
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        }
+
+        // ---------- rest ----------
+        Face {
+            id: restFace
+            forMode: "rest"
+            implicitWidth: restRow.implicitWidth
+            width: implicitWidth
+            height: win.restH
+
+            Row {
+                id: restRow
+                anchors.centerIn: parent
+                spacing: 14
+                Workspaces { anchors.verticalCenter: parent.verticalCenter }
+                PillText { text: Status.time; font.bold: true }
+            }
+        }
+
+        // ---------- hover ----------
+        Face {
+            id: hoverFace
+            forMode: "hover"
+            implicitWidth: hoverRow.implicitWidth
+            width: implicitWidth
+            height: win.hoverH
+
+            Row {
+                id: hoverRow
+                anchors.centerIn: parent
+                spacing: 16
+
+                Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true }
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+                    PillText { text: Status.time; font.bold: true }
+                    PillText { text: Status.date; muted: true }
+                }
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12
+
+                    PillButton {
+                        icon: Status.volumeIcon
+                        label: Status.muted ? "mute" : Math.round(Status.volume * 100) + "%"
+                        onClicked: Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+                        onScrolled: up => Quickshell.execDetached(["wpctl", "set-volume", "-l", "1",
+                                        "@DEFAULT_AUDIO_SINK@", up ? "5%+" : "5%-"])
+                    }
+                    PillButton {
+                        icon: Status.networkIcon
+                        label: Status.networkName
+                        maxLabelWidth: 90
+                    }
+                    PillButton {
+                        visible: Status.hasBattery
+                        icon: Status.batteryIcon
+                        label: Math.round(Status.batteryLevel * 100) + "%"
+                        warn: Status.batteryLevel < 0.2 && !Status.charging
+                    }
+                    PillButton {
+                        icon: Icons.power
+                        onClicked: win.open("power")
+                    }
+                }
+            }
+        }
+
+        // ---------- osd ----------
+        Face {
+            forMode: "osd"
+            width: 280
+            height: win.hoverH
+
+            Row {
+                anchors.centerIn: parent
+                spacing: 12
+
+                PillText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: win.osdKind === "brightness" ? Icons.brightness
+                        : Status.muted ? Icons.volumeMute : Status.volumeIcon
+                    font.pixelSize: 16
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 180
+                    height: 6
+                    radius: 3
+                    color: Qt.alpha(Colors.textMuted, 0.25)
+
+                    Rectangle {
+                        width: parent.width * win.osdValue
+                        height: parent.height
+                        radius: 3
+                        color: Colors.accent
+                        Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+                }
+
+                PillText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 32
+                    text: Math.round(win.osdValue * 100)
+                    horizontalAlignment: Text.AlignRight
+                    muted: true
+                }
+            }
+        }
+
+        // ---------- surfaces ----------
+        Face {
+            forMode: "launcher"
+            width: launcher.implicitWidth
+            height: launcher.implicitHeight
+            LauncherSurface { id: launcher; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "power"
+            width: power.implicitWidth
+            height: power.implicitHeight
+            PowerSurface { id: power; anchors.fill: parent; onDone: win.close() }
+        }
+    }
+
+    component PillText: Text {
+        property bool muted: false
+        color: muted ? Colors.textMuted : Colors.text
+        font.family: Colors.fontFamily
+        font.pixelSize: 13
+    }
+
+    // Icon + optional label; click and scroll are optional
+    component PillButton: Item {
+        id: btn
+        property string icon
+        property string label: ""
+        property int maxLabelWidth: 1000
+        property bool warn: false
+        signal clicked()
+        signal scrolled(bool up)
+
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        implicitWidth: btnRow.implicitWidth
+        implicitHeight: 24
+
+        Row {
+            id: btnRow
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 5
+            PillText {
+                text: btn.icon
+                font.pixelSize: 15
+                color: btn.warn ? Colors.danger : btnArea.containsMouse ? Colors.accent : Colors.text
+            }
+            PillText {
+                visible: btn.label !== ""
+                text: btn.label
+                muted: true
+                width: Math.min(implicitWidth, btn.maxLabelWidth)
+                elide: Text.ElideRight
+            }
+        }
+
+        MouseArea {
+            id: btnArea
+            anchors.fill: parent
+            anchors.margins: -4
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: btn.clicked()
+            onWheel: wheel => btn.scrolled(wheel.angleDelta.y > 0)
+        }
+    }
+}
