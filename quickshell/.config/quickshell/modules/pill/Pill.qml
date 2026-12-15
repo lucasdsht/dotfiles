@@ -31,9 +31,11 @@ PanelWindow {
 
     // The Notifications service (history, DND, toast queue)
     required property var notifications
+    // The Wallpaper service (set wallpaper, apply presets)
+    required property var wallpaper
 
     // ---- state ----
-    property string surface: ""               // "" | "launcher" | "power" | "notifications" | "dashboard"
+    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -56,6 +58,13 @@ PanelWindow {
         if (s) s.reset()
     }
     function close() { win.surface = "" }
+    // Appearance surface on a given tab ("wallpapers" | "themes"); toggles if already there
+    function toggleAppearance(tab) {
+        if (win.surface === "appearance" && appearance.tab === tab) return win.close()
+        win.open("appearance")
+        appearance.reset(tab)
+    }
+
     function openDashboardPicker(name) {
         win.open("dashboard")
         dashSurface.picker = name
@@ -73,6 +82,7 @@ PanelWindow {
              : name === "power" ? power
              : name === "notifications" ? notifSurface
              : name === "dashboard" ? dashSurface
+             : name === "appearance" ? appearance
              : null
     }
 
@@ -408,6 +418,19 @@ PanelWindow {
             width: launcher.implicitWidth
             height: launcher.implicitHeight
             LauncherSurface { id: launcher; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "appearance"
+            width: appearance.implicitWidth
+            height: appearance.implicitHeight
+            AppearanceSurface {
+                id: appearance
+                anchors.fill: parent
+                wallpaper: win.wallpaper
+                shown: win.surface === "appearance"
+                onDone: win.close()
+            }
         }
 
         Face {

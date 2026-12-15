@@ -9,6 +9,7 @@ ShellRoot {
     Pill {
         id: pill
         notifications: notifications
+        wallpaper: wallpaper
     }
 
     Notifications {
@@ -23,20 +24,15 @@ ShellRoot {
         id: wallpaper
     }
 
-    ThemeSwitcher {
-        id: themeSwitcher
-        wallpaper: wallpaper
-    }
-
     // Theme picker:  qs ipc call theme toggle
     //   Hyprland:    bind = $mod, T, exec, qs ipc call theme toggle
     // Live theme:  qs ipc call theme preset tokyo-night
     //              qs ipc call theme get accent
     IpcHandler {
         target: "theme"
-        function toggle(): void { themeSwitcher.toggle() }
-        function open(): void   { themeSwitcher.show() }
-        function close(): void  { themeSwitcher.hide() }
+        function toggle(): void { pill.toggleAppearance("themes") }
+        function open(): void   { if (!(pill.surface === "appearance")) pill.toggleAppearance("themes") }
+        function close(): void  { pill.close() }
         function preset(id: string): void { wallpaper.applyScheme(id) }
         function get(key: string): string { return String(Colors[key]) }
     }
@@ -75,9 +71,9 @@ ShellRoot {
     // Hyprland keybind:      bind = $mod, W, exec, qs ipc call wallpaper toggle
     IpcHandler {
         target: "wallpaper"
-        function toggle(): void { wallpaper.toggle() }
-        function open(): void   { wallpaper.show() }
-        function close(): void  { wallpaper.hide() }
+        function toggle(): void { pill.toggleAppearance("wallpapers") }
+        function open(): void   { if (!(pill.surface === "appearance")) pill.toggleAppearance("wallpapers") }
+        function close(): void  { pill.close() }
         function next(): void { wallpaper.next() }
         function set(path: string): void { wallpaper.set(path) }
     }
@@ -90,7 +86,7 @@ ShellRoot {
         function close(): void  { pill.close() }
     }
 
-    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard)
+    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard | appearance)
     // Brightness OSD:      qs ipc call pill brightness        (after brightnessctl changes it)
     // Current mode:        qs ipc call pill mode
     IpcHandler {
