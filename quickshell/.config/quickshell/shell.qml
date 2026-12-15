@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import "./modules"
+import "./theme"
 
 ShellRoot {
     // Always visible, click-through. This is the only thing on
@@ -32,6 +33,14 @@ ShellRoot {
 
     Launcher {
         id: launcher
+    }
+
+    // Live theme:  qs ipc call theme preset tokyo-night
+    //              qs ipc call theme get accent
+    IpcHandler {
+        target: "theme"
+        function preset(id: string): void { wallpaper.applyScheme(id) }
+        function get(key: string): string { return String(Colors[key]) }
     }
 
     // Toggle from a terminal:   qs ipc call lockscreen lock

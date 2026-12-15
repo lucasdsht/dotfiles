@@ -1,9 +1,8 @@
 [config]
 
 [templates.quickshell]
-input_path = "~/.config/matugen/templates/quickshell-colors.qml"
-output_path = "~/.config/quickshell/theme/Colors.qml"
-post_hook = "qs kill; setsid -f qs -p ~/.config/quickshell >/dev/null 2>&1 < /dev/null"
+input_path = "~/.config/matugen/templates/quickshell-theme.json"
+output_path = "~/.local/state/quickshell/theme.json"
 
 [templates.kitty]
 input_path = "~/.config/matugen/templates/kitty-colors.conf"

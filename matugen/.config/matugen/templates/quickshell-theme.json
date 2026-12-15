@@ -1,0 +1,12 @@
+{
+  "background": "{{colors.background.default.hex}}",
+  "surface":    "{{colors.surface_container.default.hex}}",
+  "surfaceAlt": "{{colors.surface_container_high.default.hex}}",
+  "border":     "{{colors.outline.default.hex}}",
+  "text":       "{{colors.on_background.default.hex}}",
+  "textMuted":  "{{colors.on_surface_variant.default.hex}}",
+  "accent":     "{{colors.primary.default.hex}}",
+  "danger":     "{{colors.error.default.hex}}",
+  "warning":    "#e0af68",
+  "success":    "#9ece6a"
+}
