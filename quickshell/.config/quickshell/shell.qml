@@ -1,0 +1,94 @@
+import Quickshell
+import Quickshell.Io
+import "./modules"
+
+ShellRoot {
+    // Always visible, click-through. This is the only thing on
+    // screen besides your wallpaper until you press a keybind.
+    Clock {
+        id: clock
+    }
+
+    LogoutMenu {
+        id: logoutMenu
+    }
+
+    Notifications {
+        id: notifications
+    }
+
+    Dashboard {
+        id: dashboard
+        notifications: notifications
+    }
+
+    LockScreen {
+        id: lockScreen
+    }
+
+    Wallpaper {
+        id: wallpaper
+    }
+
+    Launcher {
+        id: launcher
+    }
+
+    // Toggle from a terminal:   qs ipc call lockscreen lock
+    // Hyprland lock keybind:    bind = $mod, L, exec, qs ipc call lockscreen lock
+    // hypridle lock_cmd:        lock_cmd = qs ipc call lockscreen lock
+    IpcHandler {
+        target: "lockscreen"
+        function lock(): void { lockScreen.lock() }
+    }
+
+    // Toggle from a terminal:   qs ipc call logout toggle
+    // Toggle from Hyprland:     bind = $mod, X, exec, qs ipc call logout toggle
+    IpcHandler {
+        target: "logout"
+        function toggle(): void { logoutMenu.toggle() }
+        function open(): void   { logoutMenu.show() }
+        function close(): void  { logoutMenu.hide() }
+    }
+
+    // Toggle from a terminal:   qs ipc call dashboard toggle
+    // Toggle from Hyprland:     bind = $mod, D, exec, qs ipc call dashboard toggle
+    IpcHandler {
+        target: "dashboard"
+        function toggle(): void { dashboard.toggle() }
+        function open(): void   { dashboard.show() }
+        function close(): void  { dashboard.hide() }
+    }
+
+    // Open the picker grid:                         qs ipc call wallpaper toggle
+    // Random wallpaper from ~/Pictures/Wallpapers:  qs ipc call wallpaper next
+    // Specific file:                                qs ipc call wallpaper set /path/to/image.jpg
+    // Hyprland keybind:      bind = $mod, W, exec, qs ipc call wallpaper toggle
+    IpcHandler {
+        target: "wallpaper"
+        function toggle(): void { wallpaper.toggle() }
+        function open(): void   { wallpaper.show() }
+        function close(): void  { wallpaper.hide() }
+        function next(): void { wallpaper.next() }
+        function set(path: string): void { wallpaper.set(path) }
+    }
+
+    // Toggle from a terminal:   qs ipc call launcher toggle
+    // Hyprland keybind (replace your rofi bind with this):
+    //   bind = $mod, Space, exec, qs ipc call launcher toggle
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { launcher.toggle() }
+        function open(): void   { launcher.show() }
+        function close(): void  { launcher.hide() }
+    }
+
+    // Clear history:            qs ipc call notifications clear
+    // Toggle do-not-disturb:    qs ipc call notifications dndToggle
+    // Hyprland keybind:  bind = $mod, N, exec, qs ipc call notifications dndToggle
+    IpcHandler {
+        target: "notifications"
+        function clear(): void     { notifications.clearAll() }
+        function dndToggle(): void { notifications.toggleDnd() }
+    }
+}
