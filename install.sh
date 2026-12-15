@@ -19,9 +19,9 @@ for a in "$@"; do
   esac
 done
 
-# Default: every top-level directory that contains a .config/ folder
+# Default: every top-level directory (each one is a stow package)
 if [ ${#PKGS[@]} -eq 0 ]; then
-  for d in */; do [ -d "$d/.config" ] && PKGS+=("${d%/}"); done
+  for d in */; do PKGS+=("${d%/}"); done
 fi
 
 for pkg in "${PKGS[@]}"; do

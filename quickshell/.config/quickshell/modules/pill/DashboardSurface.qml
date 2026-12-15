@@ -24,14 +24,18 @@ Item {
     signal openNotifications()
     signal openPower()
 
+    // A secured network was picked: show the password page instead
+    readonly property var passwordNetwork: wifiState.pendingPasswordNetwork
+
     implicitWidth: 420
-    implicitHeight: content.implicitHeight + 32
+    implicitHeight: passwordNetwork ? passwordPage.implicitHeight : content.implicitHeight + 32
 
     // "" | "wifi" | "bluetooth": which picker is expanded under the toggles
     property string picker: ""
 
     function reset() {
         root.picker = ""
+        wifiState.pendingPasswordNetwork = null
         brightnessRead.running = true
         keys.forceActiveFocus()
     }
@@ -69,8 +73,20 @@ Item {
         Keys.onEscapePressed: root.picker !== "" ? root.picker = "" : root.done()
     }
 
+    WifiPasswordPage {
+        id: passwordPage
+        anchors.fill: parent
+        visible: root.passwordNetwork !== null
+        network: root.passwordNetwork
+        onBack: {
+            wifiState.pendingPasswordNetwork = null
+            keys.forceActiveFocus()
+        }
+    }
+
     ColumnLayout {
         id: content
+        visible: root.passwordNetwork === null
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

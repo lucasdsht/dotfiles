@@ -59,7 +59,6 @@ ColumnLayout {
             id: networkDelegateRoot
             required property var modelData
 
-            property bool showPasswordField: modelData === root.wifiState.pendingPasswordNetwork
             property bool connectFailed: false
 
             width: networksList.width
@@ -121,64 +120,6 @@ ColumnLayout {
                             root.wifiState.pendingPasswordNetwork = net
                         }
                     }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                visible: networkDelegateRoot.showPasswordField
-                spacing: 6
-
-                TextInput {
-                    id: passwordInput
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 30
-                    leftPadding: 8
-                    rightPadding: 8
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: Colors.text
-                    font.family: Colors.fontFamily
-                    font.pixelSize: 12
-                    echoMode: TextInput.Password
-                    clip: true
-
-                    Keys.onReturnPressed: connectButton.confirm()
-                    Keys.onEnterPressed: connectButton.confirm()
-                    Keys.onEscapePressed: root.wifiState.pendingPasswordNetwork = null
-
-                    Rectangle {
-                        anchors.fill: parent
-                        z: -1
-                        radius: Colors.radiusSmall
-                        color: Colors.background
-                        border.color: Colors.border
-                        border.width: Colors.borderWidth
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Password"
-                        color: Colors.textMuted
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
-                        visible: passwordInput.text.length === 0
-                    }
-
-                    Component.onCompleted: forceActiveFocus()
-                }
-
-                Tile {
-                    id: connectButton
-                    Layout.preferredWidth: 60
-                    Layout.preferredHeight: 30
-                    label: "Connect"
-
-                    function confirm() {
-                        networkDelegateRoot.modelData.connectWithPsk(passwordInput.text)
-                        root.wifiState.pendingPasswordNetwork = null
-                    }
-
-                    onClicked: confirm()
                 }
             }
         }

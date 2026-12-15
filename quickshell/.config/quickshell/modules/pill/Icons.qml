@@ -36,4 +36,7 @@ Singleton {
     readonly property string memory:      String.fromCodePoint(0xF035B)
     readonly property string disk:        String.fromCodePoint(0xF02CA)
     readonly property string clipboard:   String.fromCodePoint(0xF0147)
+    readonly property string eye:         String.fromCodePoint(0xF0208)
+    readonly property string eyeOff:      String.fromCodePoint(0xF0209)
+    readonly property string back:        String.fromCodePoint(0xF004D)
 }

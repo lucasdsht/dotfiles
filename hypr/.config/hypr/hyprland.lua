@@ -35,7 +35,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "qs ipc call files toggle"
 local menu        = "qs ipc call launcher toggle"
 
 
@@ -375,4 +375,14 @@ hl.window_rule({
 
   move  = "20 monitor_h-120",
   float = true,
+})
+
+-- Quickshell file manager (Super+E): float it centered, like a panel over your work
+hl.window_rule({
+  name   = "files-float",
+  match  = { class = "^(org.quickshell)$", title = "^(Files)$" },
+
+  float  = true,
+  size   = "1180 720",
+  center = true,
 })

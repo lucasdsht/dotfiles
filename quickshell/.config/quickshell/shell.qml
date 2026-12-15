@@ -2,10 +2,47 @@ import Quickshell
 import Quickshell.Io
 import "./modules"
 import "./modules/pill"
+import "./modules/files"
+import Quickshell.Hyprland
 import "./theme"
 
 ShellRoot {
-    // The pill at the top centre: workspaces, clock, status, launcher, power menu.
+    // File manager window (Super+E)
+    FileManager {
+        id: files
+    }
+
+    // qs ipc call files toggle | open | openPath <dir>
+    // backingWindowVisible is whether the window is really on screen.
+    IpcHandler {
+        id: filesIpc
+        target: "files"
+
+        function mapped(): bool {
+            return files.backingWindowVisible
+        }
+        function focused(): bool {
+            return !!Hyprland.activeToplevel && Hyprland.activeToplevel.title === "Files"
+        }
+        function show(path: string): void {
+            if (filesIpc.mapped()) {
+                if (path) files.navigate(path)
+                Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.focus({ window = "title:^(Files)$" })'
+                                                    : "focuswindow title:^(Files)$")
+            } else {
+                files.open(path)
+            }
+        }
+
+        function open(): void { filesIpc.show("") }
+        function openPath(path: string): void { filesIpc.show(path) }
+        function toggle(): void {
+            if (filesIpc.mapped() && filesIpc.focused()) files.visible = false
+            else filesIpc.show("")
+        }
+    }
+
+    // The pill at the top centre: workspaces, clock, status, and every panel.
     Pill {
         id: pill
         notifications: notifications
