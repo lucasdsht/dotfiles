@@ -33,7 +33,7 @@ PanelWindow {
     required property var notifications
 
     // ---- state ----
-    property string surface: ""               // "" | "launcher" | "power" | "notifications"
+    property string surface: ""               // "" | "launcher" | "power" | "notifications" | "dashboard"
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -56,6 +56,10 @@ PanelWindow {
         if (s) s.reset()
     }
     function close() { win.surface = "" }
+    function openDashboardPicker(name) {
+        win.open("dashboard")
+        dashSurface.picker = name
+    }
     function toggle(name) { win.surface === name ? win.close() : win.open(name) }
 
     function showOsd(kind, value) {
@@ -68,6 +72,7 @@ PanelWindow {
         return name === "launcher" ? launcher
              : name === "power" ? power
              : name === "notifications" ? notifSurface
+             : name === "dashboard" ? dashSurface
              : null
     }
 
@@ -265,11 +270,25 @@ PanelWindow {
 
                 Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true }
 
-                Row {
+                // the clock opens the dashboard
+                Item {
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    PillText { text: Status.time; font.bold: true }
-                    PillText { text: Status.date; muted: true }
+                    implicitWidth: clockRow.implicitWidth
+                    implicitHeight: clockRow.implicitHeight
+
+                    Row {
+                        id: clockRow
+                        spacing: 8
+                        PillText { text: Status.time; font.bold: true }
+                        PillText { text: Status.date; muted: true }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.open("dashboard")
+                    }
                 }
 
                 Row {
@@ -389,6 +408,21 @@ PanelWindow {
             width: launcher.implicitWidth
             height: launcher.implicitHeight
             LauncherSurface { id: launcher; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "dashboard"
+            width: dashSurface.implicitWidth
+            height: dashSurface.implicitHeight
+            DashboardSurface {
+                id: dashSurface
+                anchors.fill: parent
+                notifications: win.notifications
+                shown: win.surface === "dashboard"
+                onDone: win.close()
+                onOpenNotifications: win.open("notifications")
+                onOpenPower: win.open("power")
+            }
         }
 
         Face {

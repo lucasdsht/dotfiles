@@ -9,9 +9,12 @@ Item {
     property real ramUsage: 0
     property real diskUsage: 0
 
+    // Poll only while something is showing the stats
+    property bool active: true
+
     Timer {
         interval: 3000
-        running: true
+        running: root.active
         repeat: true
         triggeredOnStart: true
         onTriggered: {

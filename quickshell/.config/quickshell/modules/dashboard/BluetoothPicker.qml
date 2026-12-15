@@ -70,9 +70,13 @@ ColumnLayout {
                 spacing: 8
 
                 Image {
+                    // only themed icons that exist (a missing one renders as a checkerboard)
+                    readonly property string path: deviceRow.modelData.icon
+                        ? Quickshell.iconPath(deviceRow.modelData.icon, true) : ""
                     Layout.preferredWidth: 20
                     Layout.preferredHeight: 20
-                    source: Quickshell.iconPath(deviceRow.modelData.icon, "")
+                    visible: path !== ""
+                    source: path
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                 }

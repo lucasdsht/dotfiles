@@ -2,13 +2,13 @@ import QtQuick
 import "../theme"
 
 // Hoverable rounded rectangle + centered label + click, used for
-// toggle/action buttons across Dashboard and Wallpaper.
+// buttons in the Wallpaper panel and the Wi-Fi/Bluetooth pickers.
 Rectangle {
     id: root
 
     property string label: ""
-    property bool active: false  // e.g. Dashboard's DND-on state
-    property bool danger: false  // e.g. Dashboard's Power button red hover
+    property bool active: false
+    property bool danger: false
     property color idleColor: Colors.background
 
     signal clicked()

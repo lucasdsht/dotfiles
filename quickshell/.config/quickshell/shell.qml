@@ -15,11 +15,6 @@ ShellRoot {
         id: notifications
     }
 
-    Dashboard {
-        id: dashboard
-        notifications: notifications
-    }
-
     LockScreen {
         id: lockScreen
     }
@@ -67,9 +62,11 @@ ShellRoot {
     // Toggle from Hyprland:     bind = $mod, D, exec, qs ipc call dashboard toggle
     IpcHandler {
         target: "dashboard"
-        function toggle(): void { dashboard.toggle() }
-        function open(): void   { dashboard.show() }
-        function close(): void  { dashboard.hide() }
+        function toggle(): void { pill.toggle("dashboard") }
+        function open(): void   { pill.open("dashboard") }
+        function close(): void  { pill.close() }
+        // qs ipc call dashboard picker wifi   (wifi | bluetooth)
+        function picker(name: string): void { pill.openDashboardPicker(name) }
     }
 
     // Open the picker grid:                         qs ipc call wallpaper toggle
@@ -93,7 +90,7 @@ ShellRoot {
         function close(): void  { pill.close() }
     }
 
-    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications)
+    // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard)
     // Brightness OSD:      qs ipc call pill brightness        (after brightnessctl changes it)
     // Current mode:        qs ipc call pill mode
     IpcHandler {
