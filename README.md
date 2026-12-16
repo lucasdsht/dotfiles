@@ -124,7 +124,8 @@ pill (Super+T / Super+W)
        ├─ tmux/colors-matugen.conf             → tmux source-file
        ├─ nvim/nvim-colors.lua                 → every Neovim, via SIGUSR1 (base16-nvim)
        ├─ ~/.cache/matugen/sddm-theme.conf     → login screen colors (+ the wallpaper)
-       └─ GTK 3/4, VSCodium, Firefox
+       ├─ gtk-3.0 / gtk-4.0 gtk.css            → GTK apps, Brave / Chrome (when they start)
+       └─ VSCodium, Firefox
 ```
 
 Presets live in `matugen/.config/matugen/presets/`: Catppuccin Mocha, Gruvbox,
@@ -252,6 +253,11 @@ access to your calendar.
   removes it.
 - **A tray icon is missing after restarting the shell:** some apps (Discord,
   Electron apps) don't re-register with a new tray. Quit and reopen the app.
+- **Brave / Chrome isn't themed or isn't dark:** at `brave://settings/appearance`
+  (or Chrome's), set Theme to "GTK" and colors / mode to "Same as Linux" /
+  "Device". Each theme switch prefers dark and selects the adw-gtk3 theme
+  (package `adw-gtk-theme`, see `matugen/.config/matugen/scripts/gtk-apply.sh`).
+  A running browser or GTK 3 app keeps its colors: restart it after a switch.
 - **A kitty window ignores theme changes:** it was started before kitty was
   upgraded. Close it and open a new one.
 - **"Quickshell was built against Qt …" warning:** Qt was updated before the

@@ -18,6 +18,7 @@ git
 stow                        # links this repo into ~
 
 # ---- theming ----
+adw-gtk-theme               # GTK 3 theme that takes matugen's colors
 matugen                     # colors from wallpapers / presets
 awww                        # wallpaper daemon
 
