@@ -51,6 +51,7 @@ local menu        = "qs ipc call launcher toggle"
 hl.on("hyprland.start", function()
   --  hl.exec_cmd(terminal)
   hl.exec_cmd("~/.config/quickshell/reload.sh")
+  hl.exec_cmd("hypridle")   -- dim, lock, screen off, suspend when idle (hypridle.conf)
   --    hl.exec_cmd("waybar & hyprpaper & firefox")
 end)
 
@@ -228,6 +229,9 @@ hl.config({
   misc = {
     force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
     disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+    -- a screen turned off by hypridle wakes on any mouse move or key press
+    mouse_move_enables_dpms = true,
+    key_press_enables_dpms  = true,
   },
 })
 

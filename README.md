@@ -213,6 +213,22 @@ Prefix `Ctrl+T` (press it twice to send a real `Ctrl+T`), vi keys in copy mode,
 windows numbered from 1. The session pill changes color while the prefix is
 held.
 
+## Idle
+
+`hypridle` (started by Hyprland) handles a laptop left alone:
+
+| After | What happens |
+| --- | --- |
+| 2.5 min | Screen dims (any input brings it back) |
+| 5 min | Lock screen |
+| 5.5 min | Screen turns off (a mouse move or key press turns it on) |
+| 30 min | Suspend, unless music is playing |
+
+It also locks before every sleep (lid closed, suspend). Fullscreen video in a
+browser or player holds all of it off. Timings are in
+`hypr/.config/hypr/hypridle.conf`; after editing, restart it with
+`pkill hypridle; hypridle &`.
+
 ## Login screen (SDDM)
 
 `system/sddm/pill` is an SDDM theme with the lock screen's look, plus a session

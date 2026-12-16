@@ -6,6 +6,7 @@
 hyprland
 quickshell
 kitty
+hypridle                    # dim / lock / screen off / suspend when idle
 ttf-jetbrains-mono-nerd     # font for the shell, kitty and icons
 
 # ---- shell & terminal ----
