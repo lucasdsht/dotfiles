@@ -171,6 +171,22 @@ Inside panels, the arrow keys move, `Enter` picks and `Esc` closes. The media
 panel also takes `Space`, `←/→` (seek), `N` / `P`, `S` (shuffle) and `R`
 (repeat).
 
+### App workspaces
+
+Some apps always open on their own workspace, and take you there:
+
+| Workspace | Apps |
+| --- | --- |
+| 1 | Terminal (kitty) |
+| 2 | Browser (Brave, Firefox, Chromium, Chrome) |
+| 4 | Spotify |
+| 5 | Discord |
+
+The rules are the `appWorkspaces` table in `hypr/.config/hypr/hyprland.lua`:
+one line per app, matched on the window's class (`hyprctl clients` shows it).
+Add ` silent` after the number (`"4 silent"`) to open an app there without
+switching to it.
+
 ### File manager
 
 | Keys | Action |
