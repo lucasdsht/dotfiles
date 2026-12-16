@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import "./theme"
 
 ShellRoot {
+    id: root
     // File manager window (Super+E)
     FileManager {
         id: files
@@ -43,23 +44,48 @@ ShellRoot {
     }
 
     // The pill at the top centre: workspaces, clock, status, and every panel.
-    Pill {
-        id: pill
-        notifications: notifications
-        wallpaper: wallpaper
+    // One per screen (a screen plugged in later gets one too).
+    Variants {
+        id: pills
+        model: Quickshell.screens
+
+        Pill {
+            id: screenPill
+            required property var modelData
+            screen: modelData
+            notifications: notificationService
+            wallpaper: wallpaperService
+            // one panel at a time across screens
+            onOpened: {
+                for (const p of pills.instances)
+                    if (p !== screenPill) p.close()
+            }
+        }
     }
 
+    // The pill on the focused monitor: keybinds and IPC act on it.
+    function pill() {
+        const list = pills.instances
+        return list.find(p => p.active) || list[0]
+    }
+    function closePills() {
+        for (const p of pills.instances) p.close()
+    }
+
+    // cliphist recording for the clipboard panel (once, not per screen)
+    ClipboardWatcher {}
+
     Notifications {
-        id: notifications
+        id: notificationService
     }
 
     LockScreen {
         id: lockScreen
-        notifications: notifications
+        notifications: notificationService
     }
 
     Wallpaper {
-        id: wallpaper
+        id: wallpaperService
     }
 
     // Theme picker:  qs ipc call theme toggle
@@ -68,10 +94,10 @@ ShellRoot {
     //              qs ipc call theme get accent
     IpcHandler {
         target: "theme"
-        function toggle(): void { pill.toggleAppearance("themes") }
-        function open(): void   { if (!(pill.surface === "appearance")) pill.toggleAppearance("themes") }
-        function close(): void  { pill.close() }
-        function preset(id: string): void { wallpaper.applyScheme(id) }
+        function toggle(): void { root.pill().toggleAppearance("themes") }
+        function open(): void   { if (!(root.pill().surface === "appearance")) root.pill().toggleAppearance("themes") }
+        function close(): void  { root.closePills() }
+        function preset(id: string): void { wallpaperService.applyScheme(id) }
         function get(key: string): string { return String(Colors[key]) }
     }
 
@@ -87,20 +113,20 @@ ShellRoot {
     // Toggle from Hyprland:     bind = $mod, X, exec, qs ipc call logout toggle
     IpcHandler {
         target: "logout"
-        function toggle(): void { pill.toggle("power") }
-        function open(): void   { pill.open("power") }
-        function close(): void  { pill.close() }
+        function toggle(): void { root.pill().toggle("power") }
+        function open(): void   { root.pill().open("power") }
+        function close(): void  { root.closePills() }
     }
 
     // Toggle from a terminal:   qs ipc call dashboard toggle
     // Toggle from Hyprland:     bind = $mod, D, exec, qs ipc call dashboard toggle
     IpcHandler {
         target: "dashboard"
-        function toggle(): void { pill.toggle("dashboard") }
-        function open(): void   { pill.open("dashboard") }
-        function close(): void  { pill.close() }
+        function toggle(): void { root.pill().toggle("dashboard") }
+        function open(): void   { root.pill().open("dashboard") }
+        function close(): void  { root.closePills() }
         // qs ipc call dashboard picker wifi   (wifi | bluetooth)
-        function picker(name: string): void { pill.openDashboardPicker(name) }
+        function picker(name: string): void { root.pill().openDashboardPicker(name) }
     }
 
     // Open the picker grid:                         qs ipc call wallpaper toggle
@@ -109,19 +135,19 @@ ShellRoot {
     // Hyprland keybind:      bind = $mod, W, exec, qs ipc call wallpaper toggle
     IpcHandler {
         target: "wallpaper"
-        function toggle(): void { pill.toggleAppearance("wallpapers") }
-        function open(): void   { if (!(pill.surface === "appearance")) pill.toggleAppearance("wallpapers") }
-        function close(): void  { pill.close() }
-        function next(): void { wallpaper.next() }
-        function set(path: string): void { wallpaper.set(path) }
+        function toggle(): void { root.pill().toggleAppearance("wallpapers") }
+        function open(): void   { if (!(root.pill().surface === "appearance")) root.pill().toggleAppearance("wallpapers") }
+        function close(): void  { root.closePills() }
+        function next(): void { wallpaperService.next() }
+        function set(path: string): void { wallpaperService.set(path) }
     }
 
     // Toggle from a terminal:   qs ipc call launcher toggle
     IpcHandler {
         target: "launcher"
-        function toggle(): void { pill.toggle("launcher") }
-        function open(): void   { pill.open("launcher") }
-        function close(): void  { pill.close() }
+        function toggle(): void { root.pill().toggle("launcher") }
+        function open(): void   { root.pill().open("launcher") }
+        function close(): void  { root.closePills() }
     }
 
     // Open a surface:      qs ipc call pill toggle launcher   (launcher | power | notifications | dashboard | appearance | clipboard)
@@ -129,10 +155,10 @@ ShellRoot {
     // Current mode:        qs ipc call pill mode
     IpcHandler {
         target: "pill"
-        function toggle(name: string): void { pill.toggle(name) }
-        function close(): void { pill.close() }
-        function brightness(): void { pill.showBrightness() }
-        function mode(): string { return pill.mode + " " + Math.round(pill.targetSize.width) + "x" + Math.round(pill.targetSize.height) }
+        function toggle(name: string): void { root.pill().toggle(name) }
+        function close(): void { root.closePills() }
+        function brightness(): void { root.pill().showBrightness() }
+        function mode(): string { return root.pill().mode + " " + Math.round(root.pill().targetSize.width) + "x" + Math.round(root.pill().targetSize.height) }
     }
 
     // Clear history:            qs ipc call notifications clear
@@ -140,7 +166,7 @@ ShellRoot {
     // Hyprland keybind:  bind = $mod, N, exec, qs ipc call notifications dndToggle
     IpcHandler {
         target: "notifications"
-        function clear(): void     { notifications.clearAll() }
-        function dndToggle(): void { notifications.toggleDnd() }
+        function clear(): void     { notificationService.clearAll() }
+        function dndToggle(): void { notificationService.toggleDnd() }
     }
 }

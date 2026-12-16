@@ -16,6 +16,11 @@ Scope {
     property string errorText: ""
     property bool authenticating: false
     property string wallpaper: ""     // what awww shows, read when locking
+    property var wallpapers: ({})     // per output: { "eDP-1": "/path", ... }
+    // this screen's wallpaper, or the first one found
+    function wallpaperFor(screen) {
+        return (screen && root.wallpapers[screen.name]) || root.wallpaper
+    }
     property var notifications: null  // the Notifications service (history)
 
     function lock() {
@@ -41,6 +46,13 @@ Scope {
             onStreamFinished: {
                 const m = this.text.match(/image: (.+)$/m)
                 if (m) root.wallpaper = m[1].trim()
+                // one line per output (": eDP-1: ...")
+                const per = {}
+                for (const line of this.text.split("\n")) {
+                    const o = line.match(/^:?\s*([^:\s]+):.*image: (.+)$/)
+                    if (o) per[o[1]] = o[2].trim()
+                }
+                root.wallpapers = per
             }
         }
     }
@@ -96,7 +108,7 @@ Scope {
             LockContent {
                 id: lockContent
                 anchors.fill: parent
-                wallpaper: root.wallpaper
+                wallpaper: root.wallpaperFor(surface.screen)
                 errorText: root.errorText
                 authenticating: root.authenticating
                 notifications: root.notifications

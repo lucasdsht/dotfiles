@@ -4,15 +4,19 @@ import Quickshell.Hyprland
 import QtQuick
 import "../../theme"
 
-// Dots for workspaces 1..N; the focused one stretches into a small bar.
+// Dots for workspaces 1..N; the one shown on this screen stretches into a
+// small bar.
 // N grows to cover the highest workspace in use (at least `minCount`).
 Row {
     id: root
 
     property int minCount: 5
     property bool interactive: false   // click to switch (hover face only)
+    // the screen this row is on: its shown workspace gets the bar
+    property var monitor: null
 
-    readonly property int focusedId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
+    readonly property int focusedId: root.monitor && root.monitor.activeWorkspace ? root.monitor.activeWorkspace.id
+                                   : Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
     readonly property int count: {
         let n = root.minCount
         for (const w of Hyprland.workspaces.values)

@@ -47,28 +47,8 @@ Item {
         input.forceActiveFocus()
     }
 
-    // ---------- recording ----------
-    // One watcher per type, as cliphist recommends. If one dies or couldn't
-    // start (e.g. not installed yet), it's retried every 10 s.
-    Process {
-        id: textWatcher
-        command: ["wl-paste", "--type", "text", "--watch", "cliphist", "store"]
-        running: true
-    }
-    Process {
-        id: imageWatcher
-        command: ["wl-paste", "--type", "image", "--watch", "cliphist", "store"]
-        running: true
-    }
-    Timer {
-        interval: 10000
-        repeat: true
-        running: !textWatcher.running || !imageWatcher.running
-        onTriggered: {
-            if (!textWatcher.running) textWatcher.running = true
-            if (!imageWatcher.running) imageWatcher.running = true
-        }
-    }
+    // (recording into cliphist is done once for all screens by
+    // modules/ClipboardWatcher.qml)
 
     // ---------- reading ----------
     // `cliphist list` prints "<id>\t<preview>", newest first.

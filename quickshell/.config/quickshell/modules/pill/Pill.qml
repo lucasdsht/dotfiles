@@ -51,6 +51,16 @@ PanelWindow {
     // The Wallpaper service (set wallpaper, apply presets)
     required property var wallpaper
 
+    // There's one pill per screen (shell.qml sets `screen`). Toasts and the
+    // volume / brightness popup only show on the pill of the focused monitor,
+    // and keybinds open panels there. With no focused monitor known yet, the
+    // first screen's pill stands in.
+    readonly property var monitor: Hyprland.monitorFor(win.screen)
+    readonly property bool active: Quickshell.screens.length <= 1
+        || (Hyprland.focusedMonitor ? !!win.monitor && win.monitor.name === Hyprland.focusedMonitor.name
+                                    : win.screen === Quickshell.screens[0])
+    signal opened()   // a panel opened here: shell.qml closes the other screens' panels
+
     // ---- state ----
     property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot | traymenu | media
     property string osdKind: ""               // "" | "volume" | "brightness"
@@ -59,7 +69,7 @@ PanelWindow {
     property bool pointerInside: false
 
     // The newest queued notification is shown as a toast ("+N" for the rest)
-    readonly property var toast: notifications.queue.length > 0
+    readonly property var toast: win.active && notifications.queue.length > 0
         ? notifications.queue[notifications.queue.length - 1] : null
 
     readonly property string mode: surface !== "" ? surface
@@ -67,13 +77,16 @@ PanelWindow {
                                  : toast ? "toast"
                                  : hoverOpen ? "hover" : "rest"
 
-    readonly property bool hidden: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
+    // a fullscreen window on this screen hides its pill
+    readonly property bool hidden: win.monitor && win.monitor.activeWorkspace
+        ? win.monitor.activeWorkspace.hasFullscreen : false
 
     function open(name) {
         win.surface = name
         win.hoverOpen = false
         const s = win.surfaceItem(name)
         if (s) s.reset()
+        win.opened()
     }
     function close() { win.surface = "" }
     // Appearance surface on a given tab ("wallpapers" | "themes"); toggles if already there
@@ -173,6 +186,7 @@ PanelWindow {
     }
 
     function showOsd(kind, value) {
+        if (!win.active) return
         win.osdKind = kind
         win.osdValue = Math.max(0, Math.min(1, value))
         osdTimer.restart()
@@ -228,6 +242,7 @@ PanelWindow {
     // Reserves the strip under the pill so windows start below it.
     // Takes no input (empty mask) and draws nothing.
     PanelWindow {
+        screen: win.screen
         anchors { top: true; left: true; right: true }
         implicitHeight: 1
         // room for the hover pill + windowClearance below it (minus the gaps_out
@@ -394,7 +409,7 @@ PanelWindow {
                 id: restRow
                 anchors.centerIn: parent
                 spacing: 14
-                Workspaces { anchors.verticalCenter: parent.verticalCenter }
+                Workspaces { anchors.verticalCenter: parent.verticalCenter; monitor: win.monitor }
                 PillText { text: Status.time; font.weight: Font.ExtraBold }
 
                 // music playing
@@ -427,7 +442,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 14
 
-                Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true }
+                Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true; monitor: win.monitor }
 
                 // clock + date: opens the dashboard
                 Island {
