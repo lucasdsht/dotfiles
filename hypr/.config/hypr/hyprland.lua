@@ -401,6 +401,18 @@ hl.window_rule({
   float = true,
 })
 
+-- Each app opens on its own workspace (and takes you there).
+-- Add " silent" after the number to open it there without switching.
+local appWorkspaces = {
+  { name = "ws-terminal", class = "^(kitty)$",                                   workspace = "1" },
+  { name = "ws-browser",  class = "^(brave-browser|firefox|chromium|google-chrome)$", workspace = "2" },
+  { name = "ws-spotify",  class = "^([Ss]potify)$",                              workspace = "4" },
+  { name = "ws-discord",  class = "^(discord)$",                                 workspace = "5" },
+}
+for _, app in ipairs(appWorkspaces) do
+  hl.window_rule({ name = app.name, match = { class = app.class }, workspace = app.workspace })
+end
+
 -- Quickshell file manager (Super+E): float it centered, like a panel over your work
 hl.window_rule({
   name   = "files-float",
