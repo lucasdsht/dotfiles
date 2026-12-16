@@ -44,7 +44,7 @@ PanelWindow {
     required property var wallpaper
 
     // ---- state ----
-    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard
+    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -93,6 +93,7 @@ PanelWindow {
              : name === "dashboard" ? dashSurface
              : name === "appearance" ? appearance
              : name === "clipboard" ? clipboard
+             : name === "screenshot" ? screenshot
              : null
     }
 
@@ -373,6 +374,10 @@ PanelWindow {
                         onClicked: win.open("notifications")
                     }
                     PillButton {
+                        icon: Icons.camera
+                        onClicked: win.open("screenshot")
+                    }
+                    PillButton {
                         icon: Icons.power
                         onClicked: win.open("power")
                     }
@@ -469,6 +474,13 @@ PanelWindow {
             width: clipboard.implicitWidth
             height: clipboard.implicitHeight
             ClipboardSurface { id: clipboard; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "screenshot"
+            width: screenshot.implicitWidth
+            height: screenshot.implicitHeight
+            ScreenshotSurface { id: screenshot; anchors.fill: parent; onDone: win.close() }
         }
 
         Face {

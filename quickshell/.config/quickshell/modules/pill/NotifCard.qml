@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../../theme"
 
 // One notification: icon, app name and age, summary, body, action buttons.
@@ -150,6 +151,45 @@ Item {
                 color: Colors.textMuted
                 font.family: Colors.fontFamily
                 font.pixelSize: 12
+            }
+
+            // Wide pictures (screenshots) get a real preview; square ones
+            // (album art, avatars) stay as the small icon.
+            Item {
+                id: preview
+                // a picture file sent as the image or the app icon (notify-send -i /path.png)
+                readonly property string src: {
+                    for (let v of [root.n.image || "", root.n.appIcon || ""]) {
+                        // Quickshell wraps file paths as image://icon//abs/path
+                        if (v.startsWith("image://icon//")) v = v.slice(13)
+                        if (v.startsWith("/") || v.startsWith("file:") || (v.startsWith("image:") && !v.startsWith("image://icon/")))
+                            return v
+                    }
+                    return ""
+                }
+                readonly property bool wide: previewImage.status === Image.Ready
+                    && previewImage.implicitWidth >= previewImage.implicitHeight * 1.25
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                Layout.preferredHeight: wide ? Math.min(150, width * previewImage.implicitHeight / previewImage.implicitWidth) : 0
+                visible: wide
+
+                Image {
+                    id: previewImage
+                    anchors.fill: parent
+                    source: preview.src
+                    sourceSize.width: 640
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    visible: false
+                }
+                Rectangle { id: previewMask; anchors.fill: parent; radius: 10; visible: false; layer.enabled: true }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: previewImage
+                    maskEnabled: true
+                    maskSource: previewMask
+                }
             }
 
             Flow {

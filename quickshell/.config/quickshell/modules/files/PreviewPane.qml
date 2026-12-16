@@ -21,32 +21,49 @@ Rectangle {
     property string textPreview: ""
     property string dirInfo: ""
 
+    // The readers get their path here, from the new item itself: a binding on
+    // `command` may not have updated yet when this runs, which made the
+    // preview show the previously selected file.
     onItemChanged: {
         root.textPreview = ""
         root.dirInfo = ""
         textReader.running = false
         dirReader.running = false
-        if (!root.item) return
-        if (root.isText) textReader.running = true
-        else if (root.item.isDir) dirReader.running = true
+        const it = root.item
+        if (!it) return
+        const k = FileIcons.kind(it)
+        if (k === "code" || k === "text") {
+            textReader.path = it.path
+            textReader.running = true
+        } else if (it.isDir) {
+            dirReader.path = it.path
+            dirReader.running = true
+        }
     }
 
     // first 120 lines, only if it really is text
     Process {
         id: textReader
+        property string path: ""
         command: ["bash", "-c",
             "case \"$(file -b --mime-encoding -- \"$1\")\" in binary) echo '(binary file)';; *) head -n 120 -- \"$1\" | cut -c1-200;; esac",
-            "_", root.item ? root.item.path : ""]
-        stdout: StdioCollector { onStreamFinished: root.textPreview = this.text }
+            "_", path]
+        // ignore a result that arrives after the selection moved on
+        stdout: StdioCollector {
+            onStreamFinished: if (root.item && root.item.path === textReader.path) root.textPreview = this.text
+        }
     }
 
     // "<items> items · <size>"
     Process {
         id: dirReader
+        property string path: ""
         command: ["bash", "-c",
             "n=$(find \"$1\" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l); s=$(timeout 3 du -sh -- \"$1\" 2>/dev/null | cut -f1); " +
-            "echo \"$n items${s:+ · $s}\"", "_", root.item ? root.item.path : ""]
-        stdout: StdioCollector { onStreamFinished: root.dirInfo = this.text.trim() }
+            "echo \"$n items${s:+ · $s}\"", "_", path]
+        stdout: StdioCollector {
+            onStreamFinished: if (root.item && root.item.path === dirReader.path) root.dirInfo = this.text.trim()
+        }
     }
 
     ColumnLayout {

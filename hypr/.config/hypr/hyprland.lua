@@ -324,6 +324,12 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call pill toggle notifications"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call pill toggle clipboard"))
 
+-- Screenshots: Print = region, Shift+Print = screen, Super+Print = picker in the pill
+local shot = "~/.config/quickshell/scripts/screenshot.sh"
+hl.bind("Print", hl.dsp.exec_cmd(shot .. " region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. " screen"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("qs ipc call pill toggle screenshot"))
+
 
 
 
