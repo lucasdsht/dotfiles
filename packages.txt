@@ -1,0 +1,50 @@
+# Packages these dotfiles need, installed by ./install.sh --deps.
+# One per line; "#" starts a comment. Anything pacman can't find is tried
+# with yay or paru (AUR).
+
+# ---- desktop ----
+hyprland
+quickshell
+kitty
+ttf-jetbrains-mono-nerd     # font for the shell, kitty and icons
+
+# ---- shell & terminal ----
+fish
+starship
+tmux
+neovim
+ripgrep                     # Neovim search
+git
+stow                        # links this repo into ~
+
+# ---- theming ----
+matugen                     # colors from wallpapers / presets
+awww                        # wallpaper daemon
+
+# ---- pill: system status ----
+pipewire
+wireplumber                 # wpctl (volume)
+networkmanager              # Wi-Fi
+bluez
+bluez-utils
+upower                      # battery
+brightnessctl
+
+# ---- pill: features ----
+libnotify                   # notify-send (screenshots, tests)
+grim                        # screenshots
+slurp                       # screenshot regions
+wl-clipboard                # clipboard
+cliphist                    # clipboard history
+playerctl                   # media keys
+
+# ---- file manager ----
+fd                          # recursive search
+glib2                       # gio trash
+file                        # text preview
+xdg-utils                   # xdg-open
+
+# ---- calendar ----
+python
+python-icalendar
+python-recurring-ical-events
