@@ -7,6 +7,6 @@
   "textMuted":  "{{colors.on_surface_variant.default.hex}}",
   "accent":     "{{colors.primary.default.hex}}",
   "danger":     "{{colors.error.default.hex}}",
-  "warning":    "#e0af68",
-  "success":    "#9ece6a"
+  "warning":    "{{base16.base0a.default.hex}}",
+  "success":    "{{base16.base0b.default.hex}}"
 }

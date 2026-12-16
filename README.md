@@ -136,9 +136,16 @@ pill (Super+T / Super+W)
        └─ VSCodium, Firefox
 ```
 
-Presets live in `matugen/.config/matugen/presets/`: Catppuccin Mocha, Gruvbox,
-Nord and Tokyo Night, each with a matching wallpaper. "From wallpaper" builds a
-theme from any image in `~/Pictures/Wallpapers`.
+Presets live in `matugen/.config/matugen/presets/`, each with a wallpaper in
+`presets/wallpapers/<name>.png`:
+
+- dark: Catppuccin Mocha, Gruvbox Dark, Nord, Tokyo Night
+- light: Catppuccin Latte, Gruvbox Light, Tokyo Night Day (their wallpapers
+  link to the dark twin's for now; replace the link with an image to change it)
+
+A light preset makes GTK apps and Brave / Chrome light too (`"mode": "light"`
+in its JSON). "From wallpaper" builds a dark theme from any image in
+`~/Pictures/Wallpapers`.
 
 To theme another app, add a template to `matugen/.config/matugen/templates/` and
 an entry in `matugen/.config/matugen/config.toml` (with a `post_hook` if the app

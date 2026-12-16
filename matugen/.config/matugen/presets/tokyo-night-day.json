@@ -1,0 +1,531 @@
+{
+  "colors": {
+    "background": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "on_background": {
+      "default": {
+        "hex": "#3760bf",
+        "hex_stripped": "3760bf",
+        "rgb": "rgb(55, 96, 191)",
+        "rgba": "rgba(55, 96, 191, 1)",
+        "hsl": "hsl(222, 55%, 48%)"
+      }
+    },
+    "surface": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "on_surface": {
+      "default": {
+        "hex": "#3760bf",
+        "hex_stripped": "3760bf",
+        "rgb": "rgb(55, 96, 191)",
+        "rgba": "rgba(55, 96, 191, 1)",
+        "hsl": "hsl(222, 55%, 48%)"
+      }
+    },
+    "surface_variant": {
+      "default": {
+        "hex": "#c4c8da",
+        "hex_stripped": "c4c8da",
+        "rgb": "rgb(196, 200, 218)",
+        "rgba": "rgba(196, 200, 218, 1)",
+        "hsl": "hsl(229, 23%, 81%)"
+      }
+    },
+    "on_surface_variant": {
+      "default": {
+        "hex": "#6172b0",
+        "hex_stripped": "6172b0",
+        "rgb": "rgb(97, 114, 176)",
+        "rgba": "rgba(97, 114, 176, 1)",
+        "hsl": "hsl(227, 33%, 54%)"
+      }
+    },
+    "surface_dim": {
+      "default": {
+        "hex": "#d0d5e3",
+        "hex_stripped": "d0d5e3",
+        "rgb": "rgb(208, 213, 227)",
+        "rgba": "rgba(208, 213, 227, 1)",
+        "hsl": "hsl(224, 25%, 85%)"
+      }
+    },
+    "surface_bright": {
+      "default": {
+        "hex": "#c4c8da",
+        "hex_stripped": "c4c8da",
+        "rgb": "rgb(196, 200, 218)",
+        "rgba": "rgba(196, 200, 218, 1)",
+        "hsl": "hsl(229, 23%, 81%)"
+      }
+    },
+    "surface_tint": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "surface_container_lowest": {
+      "default": {
+        "hex": "#d0d5e3",
+        "hex_stripped": "d0d5e3",
+        "rgb": "rgb(208, 213, 227)",
+        "rgba": "rgba(208, 213, 227, 1)",
+        "hsl": "hsl(224, 25%, 85%)"
+      }
+    },
+    "surface_container_low": {
+      "default": {
+        "hex": "#d0d5e3",
+        "hex_stripped": "d0d5e3",
+        "rgb": "rgb(208, 213, 227)",
+        "rgba": "rgba(208, 213, 227, 1)",
+        "hsl": "hsl(224, 25%, 85%)"
+      }
+    },
+    "surface_container": {
+      "default": {
+        "hex": "#c4c8da",
+        "hex_stripped": "c4c8da",
+        "rgb": "rgb(196, 200, 218)",
+        "rgba": "rgba(196, 200, 218, 1)",
+        "hsl": "hsl(229, 23%, 81%)"
+      }
+    },
+    "surface_container_high": {
+      "default": {
+        "hex": "#a8aecb",
+        "hex_stripped": "a8aecb",
+        "rgb": "rgb(168, 174, 203)",
+        "rgba": "rgba(168, 174, 203, 1)",
+        "hsl": "hsl(230, 25%, 73%)"
+      }
+    },
+    "surface_container_highest": {
+      "default": {
+        "hex": "#a1a6c5",
+        "hex_stripped": "a1a6c5",
+        "rgb": "rgb(161, 166, 197)",
+        "rgba": "rgba(161, 166, 197, 1)",
+        "hsl": "hsl(232, 24%, 70%)"
+      }
+    },
+    "primary": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "on_primary": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "primary_container": {
+      "default": {
+        "hex": "#92a6d5",
+        "hex_stripped": "92a6d5",
+        "rgb": "rgb(146, 166, 213)",
+        "rgba": "rgba(146, 166, 213, 1)",
+        "hsl": "hsl(222, 44%, 70%)"
+      }
+    },
+    "on_primary_container": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "primary_fixed": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "primary_fixed_dim": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "secondary": {
+      "default": {
+        "hex": "#007197",
+        "hex_stripped": "007197",
+        "rgb": "rgb(0, 113, 151)",
+        "rgba": "rgba(0, 113, 151, 1)",
+        "hsl": "hsl(195, 100%, 30%)"
+      }
+    },
+    "on_secondary": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "secondary_container": {
+      "default": {
+        "hex": "#92a6d5",
+        "hex_stripped": "92a6d5",
+        "rgb": "rgb(146, 166, 213)",
+        "rgba": "rgba(146, 166, 213, 1)",
+        "hsl": "hsl(222, 44%, 70%)"
+      }
+    },
+    "on_secondary_container": {
+      "default": {
+        "hex": "#007197",
+        "hex_stripped": "007197",
+        "rgb": "rgb(0, 113, 151)",
+        "rgba": "rgba(0, 113, 151, 1)",
+        "hsl": "hsl(195, 100%, 30%)"
+      }
+    },
+    "secondary_fixed": {
+      "default": {
+        "hex": "#007197",
+        "hex_stripped": "007197",
+        "rgb": "rgb(0, 113, 151)",
+        "rgba": "rgba(0, 113, 151, 1)",
+        "hsl": "hsl(195, 100%, 30%)"
+      }
+    },
+    "secondary_fixed_dim": {
+      "default": {
+        "hex": "#007197",
+        "hex_stripped": "007197",
+        "rgb": "rgb(0, 113, 151)",
+        "rgba": "rgba(0, 113, 151, 1)",
+        "hsl": "hsl(195, 100%, 30%)"
+      }
+    },
+    "tertiary": {
+      "default": {
+        "hex": "#9854f1",
+        "hex_stripped": "9854f1",
+        "rgb": "rgb(152, 84, 241)",
+        "rgba": "rgba(152, 84, 241, 1)",
+        "hsl": "hsl(266, 85%, 64%)"
+      }
+    },
+    "on_tertiary": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "tertiary_container": {
+      "default": {
+        "hex": "#92a6d5",
+        "hex_stripped": "92a6d5",
+        "rgb": "rgb(146, 166, 213)",
+        "rgba": "rgba(146, 166, 213, 1)",
+        "hsl": "hsl(222, 44%, 70%)"
+      }
+    },
+    "on_tertiary_container": {
+      "default": {
+        "hex": "#9854f1",
+        "hex_stripped": "9854f1",
+        "rgb": "rgb(152, 84, 241)",
+        "rgba": "rgba(152, 84, 241, 1)",
+        "hsl": "hsl(266, 85%, 64%)"
+      }
+    },
+    "error": {
+      "default": {
+        "hex": "#f52a65",
+        "hex_stripped": "f52a65",
+        "rgb": "rgb(245, 42, 101)",
+        "rgba": "rgba(245, 42, 101, 1)",
+        "hsl": "hsl(343, 91%, 56%)"
+      }
+    },
+    "on_error": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "error_container": {
+      "default": {
+        "hex": "#92a6d5",
+        "hex_stripped": "92a6d5",
+        "rgb": "rgb(146, 166, 213)",
+        "rgba": "rgba(146, 166, 213, 1)",
+        "hsl": "hsl(222, 44%, 70%)"
+      }
+    },
+    "on_error_container": {
+      "default": {
+        "hex": "#f52a65",
+        "hex_stripped": "f52a65",
+        "rgb": "rgb(245, 42, 101)",
+        "rgba": "rgba(245, 42, 101, 1)",
+        "hsl": "hsl(343, 91%, 56%)"
+      }
+    },
+    "outline": {
+      "default": {
+        "hex": "#848cb5",
+        "hex_stripped": "848cb5",
+        "rgb": "rgb(132, 140, 181)",
+        "rgba": "rgba(132, 140, 181, 1)",
+        "hsl": "hsl(230, 25%, 61%)"
+      }
+    },
+    "outline_variant": {
+      "default": {
+        "hex": "#a8aecb",
+        "hex_stripped": "a8aecb",
+        "rgb": "rgb(168, 174, 203)",
+        "rgba": "rgba(168, 174, 203, 1)",
+        "hsl": "hsl(230, 25%, 73%)"
+      }
+    },
+    "inverse_surface": {
+      "default": {
+        "hex": "#3760bf",
+        "hex_stripped": "3760bf",
+        "rgb": "rgb(55, 96, 191)",
+        "rgba": "rgba(55, 96, 191, 1)",
+        "hsl": "hsl(222, 55%, 48%)"
+      }
+    },
+    "inverse_on_surface": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "inverse_primary": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "shadow": {
+      "default": {
+        "hex": "#000000",
+        "hex_stripped": "000000",
+        "rgb": "rgb(0, 0, 0)",
+        "rgba": "rgba(0, 0, 0, 1)",
+        "hsl": "hsl(0, 0%, 0%)"
+      }
+    },
+    "scrim": {
+      "default": {
+        "hex": "#000000",
+        "hex_stripped": "000000",
+        "rgb": "rgb(0, 0, 0)",
+        "rgba": "rgba(0, 0, 0, 1)",
+        "hsl": "hsl(0, 0%, 0%)"
+      }
+    },
+    "source_color": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    }
+  },
+  "base16": {
+    "base00": {
+      "default": {
+        "hex": "#e1e2e7",
+        "hex_stripped": "e1e2e7",
+        "rgb": "rgb(225, 226, 231)",
+        "rgba": "rgba(225, 226, 231, 1)",
+        "hsl": "hsl(230, 11%, 89%)"
+      }
+    },
+    "base01": {
+      "default": {
+        "hex": "#d0d5e3",
+        "hex_stripped": "d0d5e3",
+        "rgb": "rgb(208, 213, 227)",
+        "rgba": "rgba(208, 213, 227, 1)",
+        "hsl": "hsl(224, 25%, 85%)"
+      }
+    },
+    "base02": {
+      "default": {
+        "hex": "#c4c8da",
+        "hex_stripped": "c4c8da",
+        "rgb": "rgb(196, 200, 218)",
+        "rgba": "rgba(196, 200, 218, 1)",
+        "hsl": "hsl(229, 23%, 81%)"
+      }
+    },
+    "base03": {
+      "default": {
+        "hex": "#848cb5",
+        "hex_stripped": "848cb5",
+        "rgb": "rgb(132, 140, 181)",
+        "rgba": "rgba(132, 140, 181, 1)",
+        "hsl": "hsl(230, 25%, 61%)"
+      }
+    },
+    "base04": {
+      "default": {
+        "hex": "#6172b0",
+        "hex_stripped": "6172b0",
+        "rgb": "rgb(97, 114, 176)",
+        "rgba": "rgba(97, 114, 176, 1)",
+        "hsl": "hsl(227, 33%, 54%)"
+      }
+    },
+    "base05": {
+      "default": {
+        "hex": "#3760bf",
+        "hex_stripped": "3760bf",
+        "rgb": "rgb(55, 96, 191)",
+        "rgba": "rgba(55, 96, 191, 1)",
+        "hsl": "hsl(222, 55%, 48%)"
+      }
+    },
+    "base06": {
+      "default": {
+        "hex": "#68709a",
+        "hex_stripped": "68709a",
+        "rgb": "rgb(104, 112, 154)",
+        "rgba": "rgba(104, 112, 154, 1)",
+        "hsl": "hsl(230, 20%, 51%)"
+      }
+    },
+    "base07": {
+      "default": {
+        "hex": "#3760bf",
+        "hex_stripped": "3760bf",
+        "rgb": "rgb(55, 96, 191)",
+        "rgba": "rgba(55, 96, 191, 1)",
+        "hsl": "hsl(222, 55%, 48%)"
+      }
+    },
+    "base08": {
+      "default": {
+        "hex": "#f52a65",
+        "hex_stripped": "f52a65",
+        "rgb": "rgb(245, 42, 101)",
+        "rgba": "rgba(245, 42, 101, 1)",
+        "hsl": "hsl(343, 91%, 56%)"
+      }
+    },
+    "base09": {
+      "default": {
+        "hex": "#b15c00",
+        "hex_stripped": "b15c00",
+        "rgb": "rgb(177, 92, 0)",
+        "rgba": "rgba(177, 92, 0, 1)",
+        "hsl": "hsl(31, 100%, 35%)"
+      }
+    },
+    "base0a": {
+      "default": {
+        "hex": "#8c6c3e",
+        "hex_stripped": "8c6c3e",
+        "rgb": "rgb(140, 108, 62)",
+        "rgba": "rgba(140, 108, 62, 1)",
+        "hsl": "hsl(35, 39%, 40%)"
+      }
+    },
+    "base0b": {
+      "default": {
+        "hex": "#587539",
+        "hex_stripped": "587539",
+        "rgb": "rgb(88, 117, 57)",
+        "rgba": "rgba(88, 117, 57, 1)",
+        "hsl": "hsl(89, 34%, 34%)"
+      }
+    },
+    "base0c": {
+      "default": {
+        "hex": "#007197",
+        "hex_stripped": "007197",
+        "rgb": "rgb(0, 113, 151)",
+        "rgba": "rgba(0, 113, 151, 1)",
+        "hsl": "hsl(195, 100%, 30%)"
+      }
+    },
+    "base0d": {
+      "default": {
+        "hex": "#2e7de9",
+        "hex_stripped": "2e7de9",
+        "rgb": "rgb(46, 125, 233)",
+        "rgba": "rgba(46, 125, 233, 1)",
+        "hsl": "hsl(215, 81%, 55%)"
+      }
+    },
+    "base0e": {
+      "default": {
+        "hex": "#9854f1",
+        "hex_stripped": "9854f1",
+        "rgb": "rgb(152, 84, 241)",
+        "rgba": "rgba(152, 84, 241, 1)",
+        "hsl": "hsl(266, 85%, 64%)"
+      }
+    },
+    "base0f": {
+      "default": {
+        "hex": "#b15c00",
+        "hex_stripped": "b15c00",
+        "rgb": "rgb(177, 92, 0)",
+        "rgba": "rgba(177, 92, 0, 1)",
+        "hsl": "hsl(31, 100%, 35%)"
+      }
+    }
+  },
+  "image": "tokyo-night-day",
+  "mode": "light",
+  "is_dark_mode": false
+}
