@@ -30,6 +30,9 @@ Also at the root:
 
 - `install.sh` links the packages, installs dependencies and creates private files.
 - `packages.txt` lists every package the setup needs, grouped by feature.
+- `system/` holds files that live outside your home, so they aren't stowed. For
+  now that's the SDDM login theme, which has its own install script (see
+  [Login screen](#login-screen-sddm)).
 
 ## Install
 
@@ -56,6 +59,12 @@ Other ways to run it:
 
 `.stowrc` makes `~` the stow target, so a file at
 `kitty/.config/kitty/kitty.conf` ends up at `~/.config/kitty/kitty.conf`.
+
+Then, once, install the login screen theme:
+
+```sh
+sudo ./system/sddm/install.sh
+```
 
 ### Private and generated files
 
@@ -90,8 +99,11 @@ shapes depending on what you're doing:
   - power menu
   - tray menus
 
-Outside the pill: a **file manager** window (Super+E), the **lock screen**, and
-the wallpaper.
+Outside the pill: a **file manager** window (Super+E), the **lock screen**
+(Super+L), and the wallpaper. The lock screen shows the wallpaper blurred, a big
+clock, your avatar (`~/Pictures/avatar.png`), a password pill that shakes on a
+wrong password, and what's playing with the battery level. It uses the
+session-lock protocol, so the screen stays locked even if the shell crashes.
 
 ### Live theming
 
@@ -102,6 +114,7 @@ pill (Super+T / Super+W)
        ├─ hypr/colors-matugen.lua              → hyprctl eval (borders, shadow)
        ├─ kitty/colors-matugen.conf            → every kitty window, over its socket
        ├─ tmux/colors-matugen.conf             → tmux source-file
+       ├─ ~/.cache/matugen/sddm-theme.conf     → login screen colors (+ the wallpaper)
        └─ GTK 3/4, VSCodium, Firefox
 ```
 
@@ -173,6 +186,35 @@ Right-click for the same actions, plus "Open in Neovim" and "Copy path".
 Prefix `Ctrl+T` (press it twice to send a real `Ctrl+T`), vi keys in copy mode,
 windows numbered from 1. The session pill changes color while the prefix is
 held.
+
+## Login screen (SDDM)
+
+`system/sddm/pill` is an SDDM theme with the lock screen's look, plus a session
+switcher (click it to cycle sessions), suspend / reboot / power off, and a Caps
+Lock warning.
+
+SDDM runs as its own user and can't read your home, so the theme is copied
+rather than linked. Install it, and run this again after editing the theme:
+
+```sh
+sudo ~/dotfiles/system/sddm/install.sh
+```
+
+The script:
+
+- copies the theme to `/usr/share/sddm/themes/pill`
+- makes its colors file (`theme.conf.user`) and wallpaper (`background`) yours
+- sets `~/Pictures/avatar.png` as your login picture
+- selects the theme in `/etc/sddm.conf.d/10-theme.conf`
+
+After that, every theme or wallpaper change in the pill updates the login
+screen too, without sudo.
+
+To preview the theme without logging out:
+
+```sh
+sddm-greeter-qt6 --test-mode --theme ~/dotfiles/system/sddm/pill
+```
 
 ## Calendar
 
