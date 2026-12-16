@@ -7,6 +7,7 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.SystemTray as Tray   // namespaced: its Status enum would hide our Status singleton
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 import "../../theme"
 
 // The whole shell is this one pill at the top centre. It morphs between:
@@ -45,7 +46,7 @@ PanelWindow {
     required property var wallpaper
 
     // ---- state ----
-    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot | traymenu
+    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot | traymenu | media
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -101,26 +102,34 @@ PanelWindow {
     // workspace); with no window open, activate the app, or show its menu
     // when it has no click action. The tray doesn't say which window is the
     // app's, so its title / id are matched against the window class.
-    property var trayClickItem: null
     function trayLeftClick(item) {
-        win.trayClickItem = item
-        trayWindows.running = true
+        // "spotify-client" -> "spotify"; Electron ids like "chrome_status_icon_1" are useless
+        const names = [item.title, item.id, String(item.id).replace(/[-_]client$/, "")]
+            .filter(n => !String(n).startsWith("chrome_status_icon"))
+        win.focusApp(names, () => {
+            if (win.isMenuOnly(item) && item.hasMenu) win.openTrayMenu(item)
+            else item.activate()
+        })
     }
-    function trayFallback(item) {
-        if (win.isMenuOnly(item) && item.hasMenu) win.openTrayMenu(item)
-        else item.activate()
+
+    // Focus the window of an app known only by names (tray title, MPRIS
+    // identity, desktop entry...), matched against window classes; switches
+    // to its workspace. Calls fallback() when no window matches.
+    property var focusRequest: null
+    function focusApp(names, fallback) {
+        win.focusRequest = { names: names, fallback: fallback }
+        appWindows.running = true
     }
     Process {
-        id: trayWindows
+        id: appWindows
         command: ["hyprctl", "-j", "clients"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const item = win.trayClickItem
-                if (!item) return
+                const req = win.focusRequest
+                win.focusRequest = null
+                if (!req) return
                 const norm = t => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "")
-                // "spotify-client" -> "spotify"; Electron ids like "chrome_status_icon_1" are useless
-                const keys = [item.title, item.id, String(item.id).replace(/[-_]client$/, "")]
-                    .map(norm).filter(k => k.length > 1 && !k.startsWith("chromestatusicon"))
+                const keys = req.names.map(norm).filter(k => k.length > 1)
                 let clients = []
                 try { clients = JSON.parse(this.text) } catch (e) {}
                 const match = clients.find(c => [c.class, c.initialClass].map(norm).some(cls =>
@@ -129,8 +138,8 @@ PanelWindow {
                     Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:${match.address}" })`
                                                         : `focuswindow address:${match.address}`)
                     win.hoverOpen = false
-                } else {
-                    win.trayFallback(item)
+                } else if (req.fallback) {
+                    req.fallback()
                 }
             }
         }
@@ -171,6 +180,7 @@ PanelWindow {
              : name === "clipboard" ? clipboard
              : name === "screenshot" ? screenshot
              : name === "traymenu" ? trayMenu
+             : name === "media" ? mediaSurface
              : null
     }
 
@@ -375,7 +385,14 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 14
                 Workspaces { anchors.verticalCenter: parent.verticalCenter }
-                PillText { text: Status.time; font.bold: true }
+                PillText { text: Status.time; font.weight: Font.ExtraBold }
+
+                // music playing
+                MediaBars {
+                    visible: Media.playing
+                    anchors.verticalCenter: parent.verticalCenter
+                    playing: Media.playing
+                }
 
                 // unread notifications
                 Rectangle {
@@ -398,17 +415,100 @@ PanelWindow {
             Row {
                 id: hoverRow
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: 14
 
                 Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true }
-                Item { width: 2; height: 1 }   // a little air before the first island
 
                 // clock + date: opens the dashboard
                 Island {
                     hoverable: true
                     onClicked: win.open("dashboard")
-                    PillText { text: Status.time; font.bold: true }
-                    PillText { text: Status.date; muted: true }
+                    PillText { text: Status.time; font.weight: Font.ExtraBold }
+                    PillText { text: Status.date; muted: true; font.weight: Font.Medium }
+                }
+
+                // now playing: art + title open the media panel, button plays/pauses
+                Island {
+                    visible: Media.hasPlayer
+                    spacing: 0
+
+                    Item {
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitWidth: nowRow.implicitWidth + 14
+                        implicitHeight: 24
+
+                        Row {
+                            id: nowRow
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: 4
+                            spacing: 8
+
+                            Item {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20; height: 20
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 10
+                                    color: Qt.alpha(Colors.text, 0.08)
+                                    visible: hoverArt.status !== Image.Ready
+                                    PillText {
+                                        anchors.centerIn: parent
+                                        text: Icons.music
+                                        font.pixelSize: 11
+                                        muted: true
+                                    }
+                                }
+                                Image {
+                                    id: hoverArt
+                                    anchors.fill: parent
+                                    source: Media.artUrl
+                                    sourceSize.width: 40
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    visible: false
+                                }
+                                Rectangle { id: hoverArtMask; anchors.fill: parent; radius: 10; visible: false; layer.enabled: true }
+                                MultiEffect {
+                                    anchors.fill: parent
+                                    visible: hoverArt.status === Image.Ready
+                                    source: hoverArt
+                                    maskEnabled: true
+                                    maskSource: hoverArtMask
+                                    // spins slowly while playing, like a record
+                                    RotationAnimation on rotation {
+                                        running: Media.playing
+                                        from: 0; to: 360
+                                        duration: 12000
+                                        loops: Animation.Infinite
+                                    }
+                                }
+                            }
+
+                            PillText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Media.title
+                                font.pixelSize: 12
+                                font.weight: Font.Bold
+                                width: Math.min(implicitWidth, 150)
+                                elide: Text.ElideRight
+                                color: nowArea.containsMouse ? Colors.accent : Colors.text
+                            }
+                        }
+
+                        MouseArea {
+                            id: nowArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.open("media")
+                            onWheel: wheel => wheel.angleDelta.y > 0 ? Media.next() : Media.previous()
+                        }
+                    }
+
+                    PillButton {
+                        icon: Media.playing ? Icons.pause : Icons.play
+                        onClicked: Media.toggle()
+                    }
                 }
 
                 // system status
@@ -609,6 +709,21 @@ PanelWindow {
         }
 
         Face {
+            forMode: "media"
+            width: mediaSurface.implicitWidth
+            height: mediaSurface.implicitHeight
+            MediaSurface {
+                id: mediaSurface
+                anchors.fill: parent
+                onDone: win.close()
+                onOpenApp: player => {
+                    win.close()
+                    win.focusApp([player.desktopEntry, player.identity], () => { if (player.canRaise) player.raise() })
+                }
+            }
+        }
+
+        Face {
             forMode: "appearance"
             width: appearance.implicitWidth
             height: appearance.implicitHeight
@@ -690,16 +805,17 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: btn.icon
                 font.pixelSize: 15
+                // with a number beside it the number leads, the icon steps back
                 color: btn.warn ? Colors.danger
                      : btnArea.containsMouse ? (btn.danger ? Colors.danger : Colors.accent)
-                     : Colors.text
+                     : btn.label !== "" ? Colors.textMuted : Colors.text
             }
             PillText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: btn.label !== ""
                 text: btn.label
-                muted: true
                 font.pixelSize: 12
+                font.weight: Font.DemiBold
                 width: Math.min(implicitWidth, btn.maxLabelWidth)
                 elide: Text.ElideRight
             }

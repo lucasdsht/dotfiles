@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
-import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
@@ -12,8 +11,8 @@ import "../../components"
 import "../dashboard"
 
 // Control centre inside the pill: who/uptime, volume and brightness sliders,
-// Wi-Fi / Bluetooth / Do-not-disturb toggles (with their pickers), the
-// current media player, and CPU / RAM / disk.
+// Wi-Fi / Bluetooth / Do-not-disturb toggles (with their pickers), and
+// CPU / RAM / disk. Media lives in the pill's own media panel.
 Item {
     id: root
 
@@ -43,12 +42,6 @@ Item {
     SystemStats { id: stats; active: root.shown }
     WifiState { id: wifiState; listOpen: root.picker === "wifi" }
     BluetoothState { id: btState; listOpen: root.picker === "bluetooth" }
-
-    // Prefer a player that's playing; skip players with nothing loaded
-    readonly property var player: {
-        const ps = Mpris.players.values.filter(p => p.trackTitle && p.trackTitle.length > 0)
-        return ps.find(p => p.isPlaying) || ps[0] || null
-    }
 
     // ---- brightness (brightnessctl) ----
     property real brightness: -1   // -1 = no backlight / unknown
@@ -254,72 +247,6 @@ Item {
             }
         }
 
-        // ---------- media ----------
-        Rectangle {
-            Layout.fillWidth: true
-            visible: root.player !== null
-            implicitHeight: 64
-            radius: 16
-            color: Colors.surface
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 12
-
-                Rectangle {
-                    Layout.preferredWidth: 44
-                    Layout.preferredHeight: 44
-                    radius: 10
-                    color: Colors.surfaceAlt
-                    clip: true
-                    Text {
-                        anchors.centerIn: parent
-                        text: Icons.music
-                        color: Colors.textMuted
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 18
-                    }
-                    Image {
-                        anchors.fill: parent
-                        source: root.player ? root.player.trackArtUrl : ""
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 1
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.player ? root.player.trackTitle : ""
-                        elide: Text.ElideRight
-                        color: Colors.text
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 13
-                        font.bold: true
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.player ? (root.player.trackArtist || root.player.identity) : ""
-                        elide: Text.ElideRight
-                        color: Colors.textMuted
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 11
-                    }
-                }
-
-                IconButton { icon: Icons.previous; onClicked: root.player.previous() }
-                IconButton {
-                    icon: root.player && root.player.isPlaying ? Icons.pause : Icons.play
-                    big: true
-                    onClicked: root.player.togglePlaying()
-                }
-                IconButton { icon: Icons.next; onClicked: root.player.next() }
-            }
-        }
-
         // ---------- system ----------
         RowLayout {
             Layout.fillWidth: true
@@ -500,31 +427,6 @@ Item {
                     onClicked: tog.expand()
                 }
             }
-        }
-    }
-
-    component IconButton: Rectangle {
-        id: ib
-        property string icon
-        property bool big: false
-        signal clicked()
-        width: big ? 38 : 30
-        height: width
-        radius: width / 2
-        color: big ? Colors.accent : ibArea.containsMouse ? Colors.surfaceAlt : "transparent"
-        Text {
-            anchors.centerIn: parent
-            text: ib.icon
-            color: ib.big ? Colors.background : Colors.text
-            font.family: Colors.fontFamily
-            font.pixelSize: ib.big ? 18 : 16
-        }
-        MouseArea {
-            id: ibArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: ib.clicked()
         }
     }
 
