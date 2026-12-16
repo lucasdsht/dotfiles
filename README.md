@@ -66,6 +66,10 @@ Then, once, install the login screen theme:
 sudo ./system/sddm/install.sh
 ```
 
+Log out and back in once after installing: SDDM then creates your
+gnome-keyring (secret storage for apps, e.g. Brave's cookie encryption key) and
+unlocks it with your login password from then on.
+
 ### Private and generated files
 
 Some files are deliberately **not** in the repo:
@@ -100,6 +104,10 @@ shapes depending on what you're doing:
   - appearance: themes and wallpapers
   - power menu
   - tray menus
+  - admin password prompt: the shell is the polkit agent, so when an app asks
+    for admin rights (`pkexec`, disk tools…) the prompt opens in the pill.
+    Esc or a click outside cancels it. Don't run another polkit agent
+    (hyprpolkitagent, polkit-gnome): only one can be registered.
 
 Outside the pill: a **file manager** window (Super+E), the **lock screen**
 (Super+L), and the wallpaper. The lock screen shows the wallpaper blurred, a big

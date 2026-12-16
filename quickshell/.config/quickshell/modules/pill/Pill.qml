@@ -61,6 +61,9 @@ PanelWindow {
                                     : win.screen === Quickshell.screens[0])
     signal opened()   // a panel opened here: shell.qml closes the other screens' panels
 
+    // The polkit agent (shell.qml): its requests open the "polkit" panel
+    property var polkit: null
+
     // ---- state ----
     property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot | traymenu | media
     property string osdKind: ""               // "" | "volume" | "brightness"
@@ -88,7 +91,13 @@ PanelWindow {
         if (s) s.reset()
         win.opened()
     }
-    function close() { win.surface = "" }
+    function close() {
+        // closing an admin prompt (Esc, Cancel, click outside) cancels it,
+        // so the app asking isn't left waiting
+        if (win.surface === "polkit" && win.polkit && win.polkit.isActive && win.polkit.flow)
+            win.polkit.flow.cancelAuthenticationRequest()
+        win.surface = ""
+    }
     // Appearance surface on a given tab ("wallpapers" | "themes"); toggles if already there
     function toggleAppearance(tab) {
         if (win.surface === "appearance" && appearance.tab === tab) return win.close()
@@ -202,6 +211,7 @@ PanelWindow {
              : name === "screenshot" ? screenshot
              : name === "traymenu" ? trayMenu
              : name === "media" ? mediaSurface
+             : name === "polkit" ? polkitSurface
              : null
     }
 
@@ -731,6 +741,18 @@ PanelWindow {
             width: trayMenu.implicitWidth
             height: trayMenu.implicitHeight
             TrayMenuSurface { id: trayMenu; anchors.fill: parent; item: win.trayItem; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "polkit"
+            width: polkitSurface.implicitWidth
+            height: polkitSurface.implicitHeight
+            PolkitSurface {
+                id: polkitSurface
+                anchors.fill: parent
+                flow: win.polkit ? win.polkit.flow : null
+                onDone: win.close()
+            }
         }
 
         Face {

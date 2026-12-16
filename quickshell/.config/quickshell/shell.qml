@@ -4,6 +4,7 @@ import "./modules"
 import "./modules/pill"
 import "./modules/files"
 import Quickshell.Hyprland
+import Quickshell.Services.Polkit
 import "./theme"
 
 ShellRoot {
@@ -55,6 +56,7 @@ ShellRoot {
             screen: modelData
             notifications: notificationService
             wallpaper: wallpaperService
+            polkit: polkitAgent
             // one panel at a time across screens
             onOpened: {
                 for (const p of pills.instances)
@@ -74,6 +76,19 @@ ShellRoot {
 
     // cliphist recording for the clipboard panel (once, not per screen)
     ClipboardWatcher {}
+
+    // The polkit agent: when an app asks for admin rights, the password
+    // prompt opens in the pill of the focused screen (pill/PolkitSurface.qml).
+    // Replaces hyprpolkitagent: only one agent can be registered.
+    PolkitAgent {
+        id: polkitAgent
+        onAuthenticationRequestStarted: root.pill().open("polkit")
+        // done (authorized, refused or cancelled by the app): close the prompt
+        onIsActiveChanged: if (!isActive) {
+            for (const p of pills.instances)
+                if (p.surface === "polkit") p.surface = ""
+        }
+    }
 
     Notifications {
         id: notificationService

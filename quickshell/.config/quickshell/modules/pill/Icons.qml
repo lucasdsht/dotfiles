@@ -16,6 +16,7 @@ Singleton {
     readonly property string charging:    String.fromCodePoint(0xF0084)
     readonly property string search:      String.fromCodePoint(0xF0349)
     readonly property string lock:        String.fromCodePoint(0xF033E)
+    readonly property string shieldLock:  String.fromCodePoint(0xF099D)
     readonly property string arrowRight:  String.fromCodePoint(0xF0054)
     readonly property string dots:        String.fromCodePoint(0xF01D8)
     readonly property string sleep:       String.fromCodePoint(0xF04B2)
