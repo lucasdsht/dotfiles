@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Pill
+Description=Login screen matching the Quickshell pill (dotfiles)
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/lucasdsht/dotfiles
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

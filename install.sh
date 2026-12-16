@@ -55,9 +55,11 @@ fi
 command -v stow >/dev/null || { echo "stow is not installed: ./install.sh --deps, or sudo pacman -S stow" >&2; exit 1; }
 
 # ---- link packages ----
-# Default: every top-level directory (each one is a stow package)
+# Default: every top-level directory (each one is a stow package), except
+# system/: files for outside your home (e.g. the SDDM theme), with their own
+# install scripts run with sudo
 if [ ${#PKGS[@]} -eq 0 ]; then
-  for d in */; do PKGS+=("${d%/}"); done
+  for d in */; do [ "${d%/}" = system ] || PKGS+=("${d%/}"); done
 fi
 
 for pkg in "${PKGS[@]}"; do

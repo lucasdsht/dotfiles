@@ -15,12 +15,13 @@ Scope {
     property string password: ""
     property string errorText: ""
     property bool authenticating: false
-    property string currentTime: ""
+    property string wallpaper: ""     // what awww shows, read when locking
 
     function lock() {
         if (root.locked) return
         password = ""
         errorText = ""
+        wallpaperQuery.running = true
         sessionLock.locked = true
     }
 
@@ -31,13 +32,16 @@ Scope {
         pam.start()
     }
 
-    // clock, refreshed every second
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.currentTime = Qt.formatDateTime(new Date(), "hh:mm")
+    // "eDP-1: 1920x1080, scale: 1, currently displaying: image: /path"
+    Process {
+        id: wallpaperQuery
+        command: ["awww", "query"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = this.text.match(/image: (.+)$/m)
+                if (m) root.wallpaper = m[1].trim()
+            }
+        }
     }
 
     PamContext {
@@ -88,70 +92,17 @@ Scope {
         WlSessionLockSurface {
             id: surface
 
-            Rectangle {
+            LockContent {
+                id: lockContent
                 anchors.fill: parent
-                color: Colors.background
-
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 24
-                    width: 340
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.currentTime
-                        color: Colors.text
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 56
-                        font.weight: Font.Light
-                    }
-
-                    Rectangle {
-                        width: parent.width
-                        height: 48
-                        radius: Colors.radiusSmall
-                        color: Colors.surface
-                        border.width: Colors.borderWidth
-                        border.color: root.errorText.length > 0 ? Colors.danger : Colors.border
-
-                        TextInput {
-                            id: passwordInput
-                            anchors.fill: parent
-                            anchors.margins: 14
-                            verticalAlignment: TextInput.AlignVCenter
-                            color: Colors.text
-                            font.family: Colors.fontFamily
-                            font.pixelSize: 14
-                            echoMode: TextInput.Password
-                            enabled: !root.authenticating
-
-                            onTextChanged: root.password = text
-                            onAccepted: root.tryUnlock()
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.authenticating ? "Checking..." : "Password"
-                                color: Colors.textMuted
-                                font.family: Colors.fontFamily
-                                font.pixelSize: 13
-                                visible: passwordInput.text.length === 0
-                            }
-                        }
-                    }
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.errorText
-                        color: Colors.danger
-                        visible: root.errorText.length > 0
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
-                    }
-                }
+                wallpaper: root.wallpaper
+                errorText: root.errorText
+                authenticating: root.authenticating
+                onSubmit: password => { root.password = password; root.tryUnlock() }
             }
 
             // grab keyboard focus for this surface as soon as it exists
-            Component.onCompleted: passwordInput.forceActiveFocus()
+            Component.onCompleted: lockContent.focusInput = true
         }
     }
 }

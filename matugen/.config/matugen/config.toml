@@ -23,6 +23,13 @@ output_path = "~/.config/tmux/colors-matugen.conf"
 # reload it into running tmux sessions (no-op when tmux isn't running)
 post_hook = "tmux source-file ~/.config/tmux/colors-matugen.conf 2>/dev/null || true"
 
+[templates.sddm]
+input_path = "~/.config/matugen/templates/sddm-theme.conf"
+output_path = "~/.cache/matugen/sddm-theme.conf"
+# the login theme's colors file is made yours by system/sddm/install.sh;
+# skipped (no error) until that has run
+post_hook = "f=/usr/share/sddm/themes/pill/theme.conf.user; [ -w $f ] && cat ~/.cache/matugen/sddm-theme.conf > $f || true"
+
 [templates.gtk3]
 input_path = "~/.config/matugen/templates/gtk3-colors.css"
 output_path = "~/.config/gtk-3.0/gtk.css"

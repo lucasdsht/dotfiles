@@ -19,6 +19,14 @@ Scope {
         return "'" + str.replace(/'/g, "'\\''") + "'"
     }
 
+    // The login screen (system/sddm) shows the same wallpaper: its
+    // "background" file is made writable for you by system/sddm/install.sh.
+    readonly property string sddmBackground: "/usr/share/sddm/themes/pill/background"
+    function syncLogin(quotedImg) {
+        const dst = shellQuote(root.sddmBackground)
+        return " && { [ -w " + dst + " ] && cat " + quotedImg + " > " + dst + " || true; }"
+    }
+
     // Wallpaper + colors generated from it
     function set(path) {
         root.current = path
@@ -26,7 +34,7 @@ Scope {
         const quoted = shellQuote(path)
         Quickshell.execDetached(["bash", "-c",
             "awww img " + quoted + " --transition-type wipe && " +
-            "matugen image " + quoted + " --source-color-index 0"])
+            "matugen image " + quoted + " --source-color-index 0" + root.syncLogin(quoted)])
     }
 
     // A preset colorscheme + its matching wallpaper
@@ -36,7 +44,7 @@ Scope {
         const json = shellQuote(root.presetsDir + "/" + id + ".json")
         const img = shellQuote(root.schemeWallpaperDir + "/" + id + ".png")
         Quickshell.execDetached(["bash", "-c",
-            "awww img " + img + " --transition-type wipe && matugen json " + json])
+            "awww img " + img + " --transition-type wipe && matugen json " + json + root.syncLogin(img)])
     }
 
     // Random wallpaper from wallpaperDir
