@@ -25,6 +25,12 @@ PanelWindow {
     readonly property int topGap: 8
     readonly property int restH: 32
     readonly property int hoverH: 40
+    readonly property int hoverPadY: 6   // extra room above and below the hover view
+    readonly property int windowClearance: 12 // space between the hover pill and windows
+    // the resting pill sits centered on where the hover pill will be, so
+    // hovering grows it evenly up and down
+    readonly property real restY: topGap + hoverPadY + (hoverH - restH) / 2
+    readonly property int hyprGapsOut: 20     // gaps_out in hypr/hyprland.lua
     readonly property int padX: 16
     readonly property int hoverDelay: 120     // ms before hover expands
     readonly property int leaveDelay: 350     // ms before it shrinks back
@@ -189,7 +195,7 @@ PanelWindow {
     readonly property size targetSize: {
         switch (win.mode) {
         case "rest":     return Qt.size(restFace.implicitWidth + 2 * padX, restH)
-        case "hover":    return Qt.size(hoverFace.implicitWidth + 2 * padX, hoverH)
+        case "hover":    return Qt.size(hoverFace.implicitWidth + 2 * padX, hoverH + 2 * hoverPadY)
         case "osd":      return Qt.size(280, hoverH)
         case "toast":    return Qt.size(toastFace.width, toastFace.height)
         default:         const s = win.surfaceItem(win.mode)
@@ -224,7 +230,9 @@ PanelWindow {
     PanelWindow {
         anchors { top: true; left: true; right: true }
         implicitHeight: 1
-        exclusiveZone: win.restH + win.topGap
+        // room for the hover pill + windowClearance below it (minus the gaps_out
+        // Hyprland already adds on top of this zone)
+        exclusiveZone: win.topGap + win.hoverH + 2 * win.hoverPadY + win.windowClearance - win.hyprGapsOut
         color: "transparent"
         mask: Region {}
         WlrLayershell.layer: WlrLayer.Bottom
@@ -304,7 +312,8 @@ PanelWindow {
     Spring { id: springH; target: win.hidden ? 0 : win.targetSize.height
              stiffness: win.springStiffness * 0.9; damping: win.springDamping }   // height lags a touch
     Spring { id: springR; target: win.targetRadius; stiffness: win.springStiffness; damping: 1 }
-    Spring { id: springY; target: win.hidden ? -win.restH - win.topGap : win.topGap
+    Spring { id: springY; target: win.hidden ? -win.restH - win.topGap
+                                 : win.mode === "rest" ? win.restY : win.topGap
              stiffness: win.springStiffness; damping: 1 }
 
     Rectangle {
@@ -411,7 +420,7 @@ PanelWindow {
             forMode: "hover"
             implicitWidth: hoverRow.implicitWidth
             width: implicitWidth
-            height: win.hoverH
+            height: win.hoverH + 2 * win.hoverPadY
 
             Row {
                 id: hoverRow
