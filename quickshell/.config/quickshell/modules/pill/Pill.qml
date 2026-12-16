@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import Quickshell.Services.SystemTray as Tray   // namespaced: its Status enum would hide our Status singleton
 import Quickshell.Wayland
 import QtQuick
 import "../../theme"
@@ -44,7 +45,7 @@ PanelWindow {
     required property var wallpaper
 
     // ---- state ----
-    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot
+    property string surface: ""               // "" | launcher | power | notifications | dashboard | appearance | clipboard | screenshot | traymenu
     property string osdKind: ""               // "" | "volume" | "brightness"
     property real osdValue: 0
     property bool hoverOpen: false
@@ -80,6 +81,81 @@ PanelWindow {
     }
     function toggle(name) { win.surface === name ? win.close() : win.open(name) }
 
+    // A tray app's menu, drawn in the pill
+    property var trayItem: null
+    function openTrayMenu(item) {
+        win.trayItem = item
+        win.open("traymenu")
+    }
+    // every tray app: many (Spotify, Discord, Steam) always report Passive,
+    // so hiding those would empty the tray
+    readonly property var trayItems: Tray.SystemTray.items.values
+
+    // AppIndicator apps (Spotify, ...) have no click action, only a menu, so
+    // left click opens their menu. They're known by their D-Bus path,
+    // /org/ayatana/NotificationItem/<id>, which the tray API doesn't expose.
+    property var menuOnlyIds: ({})
+    function trayKey(id) { return String(id).replace(/[^A-Za-z0-9]/g, "_") }
+    function isMenuOnly(item) { return item.onlyMenu || !!win.menuOnlyIds[win.trayKey(item.id)] }
+    // Left click on a tray icon: focus the app's window (switching to its
+    // workspace); with no window open, activate the app, or show its menu
+    // when it has no click action. The tray doesn't say which window is the
+    // app's, so its title / id are matched against the window class.
+    property var trayClickItem: null
+    function trayLeftClick(item) {
+        win.trayClickItem = item
+        trayWindows.running = true
+    }
+    function trayFallback(item) {
+        if (win.isMenuOnly(item) && item.hasMenu) win.openTrayMenu(item)
+        else item.activate()
+    }
+    Process {
+        id: trayWindows
+        command: ["hyprctl", "-j", "clients"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const item = win.trayClickItem
+                if (!item) return
+                const norm = t => String(t || "").toLowerCase().replace(/[^a-z0-9]/g, "")
+                // "spotify-client" -> "spotify"; Electron ids like "chrome_status_icon_1" are useless
+                const keys = [item.title, item.id, String(item.id).replace(/[-_]client$/, "")]
+                    .map(norm).filter(k => k.length > 1 && !k.startsWith("chromestatusicon"))
+                let clients = []
+                try { clients = JSON.parse(this.text) } catch (e) {}
+                const match = clients.find(c => [c.class, c.initialClass].map(norm).some(cls =>
+                    cls.length > 1 && keys.some(k => k === cls || k.startsWith(cls) || cls.startsWith(k))))
+                if (match) {
+                    Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "address:${match.address}" })`
+                                                        : `focuswindow address:${match.address}`)
+                    win.hoverOpen = false
+                } else {
+                    win.trayFallback(item)
+                }
+            }
+        }
+    }
+
+    onTrayItemsChanged: trayScan.running = true
+    Component.onCompleted: trayScan.running = true
+    Process {
+        id: trayScan
+        command: ["busctl", "--user", "--json=short", "get-property", "org.kde.StatusNotifierWatcher",
+                  "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher", "RegisteredStatusNotifierItems"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const ids = {}
+                try {
+                    for (const entry of JSON.parse(this.text).data) {
+                        const m = entry.match(/\/org\/ayatana\/NotificationItem\/([^/]+)/)
+                        if (m) ids[win.trayKey(m[1])] = true
+                    }
+                } catch (e) {}
+                win.menuOnlyIds = ids
+            }
+        }
+    }
+
     function showOsd(kind, value) {
         win.osdKind = kind
         win.osdValue = Math.max(0, Math.min(1, value))
@@ -94,6 +170,7 @@ PanelWindow {
              : name === "appearance" ? appearance
              : name === "clipboard" ? clipboard
              : name === "screenshot" ? screenshot
+             : name === "traymenu" ? trayMenu
              : null
     }
 
@@ -321,35 +398,22 @@ PanelWindow {
             Row {
                 id: hoverRow
                 anchors.centerIn: parent
-                spacing: 16
+                spacing: 8
 
                 Workspaces { anchors.verticalCenter: parent.verticalCenter; interactive: true }
+                Item { width: 2; height: 1 }   // a little air before the first island
 
-                // the clock opens the dashboard
-                Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitWidth: clockRow.implicitWidth
-                    implicitHeight: clockRow.implicitHeight
-
-                    Row {
-                        id: clockRow
-                        spacing: 8
-                        PillText { text: Status.time; font.bold: true }
-                        PillText { text: Status.date; muted: true }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: win.open("dashboard")
-                    }
+                // clock + date: opens the dashboard
+                Island {
+                    hoverable: true
+                    onClicked: win.open("dashboard")
+                    PillText { text: Status.time; font.bold: true }
+                    PillText { text: Status.date; muted: true }
                 }
 
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
-
+                // system status
+                Island {
+                    spacing: 2
                     PillButton {
                         icon: Status.volumeIcon
                         label: Status.muted ? "mute" : Math.round(Status.volume * 100) + "%"
@@ -359,8 +423,7 @@ PanelWindow {
                     }
                     PillButton {
                         icon: Status.networkIcon
-                        label: Status.networkName
-                        maxLabelWidth: 90
+                        onClicked: win.openDashboardPicker("wifi")
                     }
                     PillButton {
                         visible: Status.hasBattery
@@ -368,9 +431,57 @@ PanelWindow {
                         label: Math.round(Status.batteryLevel * 100) + "%"
                         warn: Status.batteryLevel < 0.2 && !Status.charging
                     }
+                }
+
+                // system tray: left click opens the app, right click its menu,
+                // middle click its secondary action
+                Island {
+                    visible: win.trayItems.length > 0
+                    spacing: 2
+
+                    Repeater {
+                        model: win.trayItems
+                        delegate: Rectangle {
+                            id: trayBtn
+                            required property var modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 26
+                            height: 24
+                            radius: 12
+                            color: trayArea.containsMouse ? Qt.alpha(Colors.text, 0.08) : "transparent"
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            TrayIcon {
+                                anchors.centerIn: parent
+                                item: trayBtn.modelData
+                                size: 16
+                            }
+                            MouseArea {
+                                id: trayArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                onClicked: mouse => {
+                                    const it = trayBtn.modelData
+                                    if (mouse.button === Qt.MiddleButton) it.secondaryActivate()
+                                    else if (mouse.button === Qt.RightButton) {
+                                        if (it.hasMenu) win.openTrayMenu(it)
+                                        else it.activate()
+                                    } else win.trayLeftClick(it)
+                                }
+                                onWheel: wheel => trayBtn.modelData.scroll(wheel.angleDelta.y, false)
+                            }
+                        }
+                    }
+                }
+
+                // actions
+                Island {
+                    spacing: 2
                     PillButton {
                         icon: win.notifications.doNotDisturb ? Icons.bellOff : Icons.bell
-                        label: win.notifications.unseen > 0 ? String(win.notifications.unseen) : ""
+                        badge: win.notifications.unseen > 0
                         onClicked: win.open("notifications")
                     }
                     PillButton {
@@ -379,6 +490,7 @@ PanelWindow {
                     }
                     PillButton {
                         icon: Icons.power
+                        danger: true
                         onClicked: win.open("power")
                     }
                 }
@@ -439,14 +551,20 @@ PanelWindow {
                 id: toastCard
                 anchors.fill: parent
                 anchors.margins: 14
-                // keep the last one while fading out so the card doesn't go blank
+                // Keep showing the last one while the pill shrinks back, so the
+                // card doesn't go blank. A plain copy: the notification object
+                // itself is deleted once dismissed.
                 property var last: null
                 notification: win.toast || last
-                arrived: win.notifications.arrivedAt(notification)
+                arrived: win.toast ? win.notifications.arrivedAt(win.toast) : arrived
                 visible: !!notification
-                onNotificationChanged: if (win.toast) last = win.toast
-                onActivated: { win.notifications.activate(notification); win.notifications.dismissPopup(notification) }
-                onClosed: win.notifications.dismissPopup(notification)
+                onNotificationChanged: {
+                    const t = win.toast
+                    if (t) last = { appName: t.appName, appIcon: t.appIcon, image: t.image, summary: t.summary,
+                                    body: t.body, urgency: t.urgency, actions: [] }
+                }
+                onActivated: if (win.toast) { win.notifications.activate(win.toast); win.notifications.dismissPopup(win.toast) }
+                onClosed: if (win.toast) win.notifications.dismissPopup(win.toast)
             }
 
             // more waiting behind this one
@@ -481,6 +599,13 @@ PanelWindow {
             width: screenshot.implicitWidth
             height: screenshot.implicitHeight
             ScreenshotSurface { id: screenshot; anchors.fill: parent; onDone: win.close() }
+        }
+
+        Face {
+            forMode: "traymenu"
+            width: trayMenu.implicitWidth
+            height: trayMenu.implicitHeight
+            TrayMenuSurface { id: trayMenu; anchors.fill: parent; item: win.trayItem; onDone: win.close() }
         }
 
         Face {
@@ -538,46 +663,64 @@ PanelWindow {
         font.pixelSize: 13
     }
 
-    // Icon + optional label; click and scroll are optional
-    component PillButton: Item {
+    // Icon + optional label, with a soft hover highlight; click and scroll are optional
+    component PillButton: Rectangle {
         id: btn
         property string icon
         property string label: ""
         property int maxLabelWidth: 1000
         property bool warn: false
+        property bool danger: false      // tinted red on hover (power)
+        property bool badge: false       // small accent dot (unread)
         signal clicked()
         signal scrolled(bool up)
 
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        implicitWidth: btnRow.implicitWidth
+        implicitWidth: label !== "" ? btnRow.implicitWidth + 16 : 26
         implicitHeight: 24
+        radius: 12
+        color: btnArea.containsMouse ? Qt.alpha(btn.danger ? Colors.danger : Colors.text, btn.danger ? 0.15 : 0.08) : "transparent"
+        Behavior on color { ColorAnimation { duration: 120 } }
 
         Row {
             id: btnRow
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.centerIn: parent
             spacing: 5
             PillText {
+                anchors.verticalCenter: parent.verticalCenter
                 text: btn.icon
                 font.pixelSize: 15
-                color: btn.warn ? Colors.danger : btnArea.containsMouse ? Colors.accent : Colors.text
+                color: btn.warn ? Colors.danger
+                     : btnArea.containsMouse ? (btn.danger ? Colors.danger : Colors.accent)
+                     : Colors.text
             }
             PillText {
+                anchors.verticalCenter: parent.verticalCenter
                 visible: btn.label !== ""
                 text: btn.label
                 muted: true
+                font.pixelSize: 12
                 width: Math.min(implicitWidth, btn.maxLabelWidth)
                 elide: Text.ElideRight
             }
         }
 
+        Rectangle {
+            visible: btn.badge
+            width: 6; height: 6; radius: 3
+            color: Colors.accent
+            x: parent.width / 2 + 3
+            y: 3
+        }
+
         MouseArea {
             id: btnArea
             anchors.fill: parent
-            anchors.margins: -4
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: btn.clicked()
             onWheel: wheel => btn.scrolled(wheel.angleDelta.y > 0)
         }
     }
+
 }

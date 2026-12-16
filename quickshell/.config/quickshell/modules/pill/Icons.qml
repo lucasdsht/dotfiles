@@ -40,4 +40,8 @@ Singleton {
     readonly property string eye:         String.fromCodePoint(0xF0208)
     readonly property string eyeOff:      String.fromCodePoint(0xF0209)
     readonly property string back:        String.fromCodePoint(0xF004D)
+    readonly property string checkOff:    String.fromCodePoint(0xF0131)
+    readonly property string checkOn:     String.fromCodePoint(0xF0132)
+    readonly property string radioOff:    String.fromCodePoint(0xF043D)
+    readonly property string radioOn:     String.fromCodePoint(0xF043E)
 }
