@@ -243,6 +243,11 @@ access to your calendar.
 
 - **Shell logs:** `qs log -p ~/.config/quickshell`. Quickshell reloads on its own
   when a file is saved. To restart it fully, run `~/.config/quickshell/reload.sh`.
+- **Notifications and reloads:** a reload (saving a file) keeps your
+  notification history, unread count, arrival times and Do Not Disturb, and
+  doesn't show old notifications as toasts again. A full restart
+  (`reload.sh`, which Hyprland runs when its config reloads) starts with an
+  empty history.
 - **A tray icon is missing after restarting the shell:** some apps (Discord,
   Electron apps) don't re-register with a new tray. Quit and reopen the app.
 - **A kitty window ignores theme changes:** it was started before kitty was
