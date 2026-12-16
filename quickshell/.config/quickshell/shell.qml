@@ -3,6 +3,7 @@ import Quickshell.Io
 import "./modules"
 import "./modules/pill"
 import "./modules/files"
+import "./modules/wallbrowser"
 import Quickshell.Hyprland
 import Quickshell.Services.Polkit
 import "./theme"
@@ -41,6 +42,29 @@ ShellRoot {
         function toggle(): void {
             if (filesIpc.mapped() && filesIpc.focused()) files.visible = false
             else filesIpc.show("")
+        }
+    }
+
+    // Wallpaper browser window (Super+Shift+W): Wallhaven + GitHub collections
+    WallpaperBrowser {
+        id: wallBrowser
+        wallpaper: wallpaperService
+    }
+
+    // qs ipc call wallbrowser toggle | open
+    IpcHandler {
+        target: "wallbrowser"
+        function mapped(): bool { return wallBrowser.backingWindowVisible }
+        function open(): void {
+            if (wallBrowser.backingWindowVisible)
+                Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.focus({ window = "title:^(Wallpapers)$" })'
+                                                    : "focuswindow title:^(Wallpapers)$")
+            else wallBrowser.open()
+        }
+        function toggle(): void {
+            const focused = !!Hyprland.activeToplevel && Hyprland.activeToplevel.title === "Wallpapers"
+            if (wallBrowser.backingWindowVisible && focused) wallBrowser.visible = false
+            else open()
         }
     }
 

@@ -342,6 +342,7 @@ hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call logout toggle"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("qs ipc call lockscreen lock"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call theme toggle"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs ipc call wallpaper toggle"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallbrowser toggle"))   -- wallpaper browser
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call pill toggle notifications"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call pill toggle clipboard"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call pill toggle media"))
@@ -416,6 +417,16 @@ local appWorkspaces = {
 for _, app in ipairs(appWorkspaces) do
   hl.window_rule({ name = app.name, match = { class = app.class }, workspace = app.workspace })
 end
+
+-- Quickshell wallpaper browser (Super+Shift+W): floating, centered, like the file manager
+hl.window_rule({
+  name   = "wallbrowser-float",
+  match  = { class = "^(org.quickshell)$", title = "^(Wallpapers)$" },
+
+  float  = true,
+  size   = "1180 720",
+  center = true,
+})
 
 -- Quickshell file manager (Super+E): float it centered, like a panel over your work
 hl.window_rule({

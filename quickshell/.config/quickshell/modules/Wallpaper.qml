@@ -37,6 +37,26 @@ Scope {
             "matugen image " + quoted + " --source-color-index 0" + root.syncLogin(quoted)])
     }
 
+    // Just the image: the current colors stay (the wallpaper browser's "Set")
+    function setImage(path) {
+        root.current = path
+        const quoted = shellQuote(path)
+        Quickshell.execDetached(["bash", "-c",
+            "awww img " + quoted + " --transition-type wipe" + root.syncLogin(quoted)])
+    }
+
+    // Make an image a preset's wallpaper (replaces the file, or the link a
+    // light preset has to its dark twin's), then apply that preset
+    function useForScheme(id, path) {
+        const dst = shellQuote(root.schemeWallpaperDir + "/" + id + ".png")
+        Quickshell.execDetached(["bash", "-c",
+            "cp --remove-destination " + shellQuote(path) + " " + dst])
+        // give the copy a moment before awww reads it
+        schemeDelay.scheme = id
+        schemeDelay.restart()
+    }
+    Timer { id: schemeDelay; property string scheme; interval: 600; onTriggered: root.applyScheme(scheme) }
+
     // A preset colorscheme + its matching wallpaper
     function applyScheme(id) {
         root.activeScheme = id

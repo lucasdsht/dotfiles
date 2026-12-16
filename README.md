@@ -174,6 +174,7 @@ can reload live).
 | `Super + A` | Media |
 | `Super + T` | Themes |
 | `Super + W` | Wallpapers |
+| `Super + Shift + W` | Wallpaper browser (online) |
 | `Super + X` | Power menu |
 | `Super + L` | Lock |
 | `Super + M` | Log out of Hyprland |
@@ -201,6 +202,24 @@ The rules are the `appWorkspaces` table in `hypr/.config/hypr/hyprland.lua`:
 one line per app, matched on the window's class (`hyprctl clients` shows it).
 Add ` silent` after the number (`"4 silent"`) to open an app there without
 switching to it.
+
+### Wallpaper browser
+
+`Super + Shift + W` opens a window for finding wallpapers online:
+
+- **Wallhaven:** top this month, latest or random; search with Enter, and
+  "Match theme" filters by your accent color. SFW only, at least 1920×1080.
+- **GitHub collections:** Catppuccin, Gruvbox, Nordic, dharmx/walls, ML4W,
+  with folder chips and a name filter. Each listing is cached for a day
+  (GitHub allows 60 anonymous requests an hour). Add a collection in the
+  `sources` list at the top of `modules/wallbrowser/WallpaperBrowser.qml`.
+
+Pick one, then **Set wallpaper** (keeps your colors; also Enter or a
+double-click), **Set + theme from it**, **Use for a theme** (it becomes a
+preset's wallpaper, stored in the repo under `presets/wallpapers/`), or **Save
+only**. Downloads go to `~/Pictures/Wallpapers`, so the Wallpapers panel finds
+them too. Fetching is done by `scripts/wallpapers-online.py`; it only contacts
+wallhaven.cc and GitHub, with no API key.
 
 ### File manager
 
