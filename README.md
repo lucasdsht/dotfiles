@@ -122,6 +122,7 @@ pill (Super+T / Super+W)
        ├─ hypr/colors-matugen.lua              → hyprctl eval (borders, shadow)
        ├─ kitty/colors-matugen.conf            → every kitty window, over its socket
        ├─ tmux/colors-matugen.conf             → tmux source-file
+       ├─ nvim/nvim-colors.lua                 → every Neovim, via SIGUSR1 (base16-nvim)
        ├─ ~/.cache/matugen/sddm-theme.conf     → login screen colors (+ the wallpaper)
        └─ GTK 3/4, VSCodium, Firefox
 ```
