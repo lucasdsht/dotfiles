@@ -63,8 +63,8 @@ local function source_matugen()
   end)
 end
 
--- Apply on startup so nvim opens with your current system theme
-source_matugen()
+-- (at startup the palette is applied by plugins/colorscheme.lua, once
+-- base16-nvim is loaded: this file runs before lazy.nvim)
 
 autocmd("Signal", {
   group = augroup("MatugenReload", { clear = true }),

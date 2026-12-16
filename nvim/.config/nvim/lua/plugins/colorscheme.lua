@@ -1,18 +1,18 @@
 -- lua/plugins/colorscheme.lua
 --
--- Base plugin only. The actual palette comes from matugen's generated
--- ~/.config/nvim/nvim-colors.lua, sourced by config/autocmds.lua on
--- startup and again whenever quickshell sends SIGUSR1 after a theme
--- switch. This file just makes sure base16-nvim is present and gives a
--- sane fallback if matugen hasn't generated anything yet.
+-- The palette comes from matugen's generated ~/.config/nvim/nvim-colors.lua.
+-- It's applied here at startup (it needs this plugin loaded, so it can't run
+-- earlier) and again by config/autocmds.lua on SIGUSR1 after a theme switch.
+-- base16-default-dark is the fallback until matugen has generated it.
 
 return {
   "RRethy/base16-nvim",
   lazy = false,
   priority = 1000,
   config = function()
-    -- Fallback only; config/autocmds.lua immediately overrides this with
-    -- the matugen-generated palette if present.
-    pcall(vim.cmd, "colorscheme base16-default-dark")
+    local path = vim.fn.stdpath("config") .. "/nvim-colors.lua"
+    if not (vim.uv.fs_stat(path) and pcall(dofile, path)) then
+      pcall(vim.cmd, "colorscheme base16-default-dark")
+    end
   end,
 }

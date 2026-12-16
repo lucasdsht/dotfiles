@@ -6,6 +6,7 @@ fish/.config/fish/fish_variables
 kitty/.config/kitty/colors-matugen.conf
 hypr/.config/hypr/colors-matugen.lua
 tmux/.config/tmux/colors-matugen.conf
+nvim/.config/nvim/nvim-colors.lua
 matugen/.config/matugen/generated/
 
 # Neovim plugin lock is useful to keep: remove this line's comment to ignore it

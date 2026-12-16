@@ -23,6 +23,12 @@ output_path = "~/.config/tmux/colors-matugen.conf"
 # reload it into running tmux sessions (no-op when tmux isn't running)
 post_hook = "tmux source-file ~/.config/tmux/colors-matugen.conf 2>/dev/null || true"
 
+[templates.nvim]
+input_path = "~/.config/matugen/templates/nvim-colors.lua"
+output_path = "~/.config/nvim/nvim-colors.lua"
+# every running Neovim reloads it (config/autocmds.lua listens for SIGUSR1)
+post_hook = "pkill -USR1 -x nvim || true"
+
 [templates.sddm]
 input_path = "~/.config/matugen/templates/sddm-theme.conf"
 output_path = "~/.cache/matugen/sddm-theme.conf"
