@@ -11,9 +11,10 @@ import "../../theme"
 // Wallpapers and themes in one pill surface, as two tabs.
 //   Wallpapers: thumbnails of ~/Pictures/Wallpapers; picking one also
 //               recolors everything from it (matugen).
-//   Themes:     "From wallpaper" + every ~/.config/matugen/presets/*.json,
-//               each drawn as a small mockup in its colors. Hover or arrow
-//               keys preview it on the shell, click / Enter applies it.
+//   Themes:     "From wallpaper" + the ~/.config/matugen/presets/*.json of
+//               the chosen mode (Dark / Light toggle, or L), each drawn as a
+//               small mockup in its colors. Hover or arrow keys preview it on
+//               the shell, click / Enter applies it.
 // Tab switches tabs, Esc closes (and drops any preview).
 Item {
     id: root
@@ -43,6 +44,7 @@ Item {
         root.tab = tabName || root.tab
         root.selectedIndex = -1
         root.applying = false
+        root.light = root.wallpaper.currentMode() === "light"
         presetReader.running = true
         wallpaperQuery.running = true
         keys.forceActiveFocus()
@@ -89,9 +91,18 @@ Item {
     property var presets: []
     property var wallpaperTheme: null
     property bool applying: false
+    property bool light: false          // which themes are listed
+    readonly property string mode: light ? "light" : "dark"
 
     readonly property var themeItems: [{ id: "wallpaper", label: "From wallpaper", theme: root.wallpaperTheme }]
-                                      .concat(root.presets)
+                                      .concat(root.presets.filter(p => p.mode === root.mode))
+
+    onLightChanged: {
+        root.selectedIndex = -1
+        if (!root.applying) Colors.endPreview()
+        root.wallpaperTheme = null
+        if (root.wallpaperPath !== "") { wallpaperColors.running = false; wallpaperColors.running = true }
+    }
 
     function prettyName(id) {
         return id.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
@@ -111,7 +122,7 @@ Item {
         // doesn't flash back to the old colors.
         root.applying = true
         safety.restart()
-        if (item.id === "wallpaper") root.wallpaper.set(root.wallpaperPath)
+        if (item.id === "wallpaper") root.wallpaper.set(root.wallpaperPath, root.mode)
         else root.wallpaper.applyScheme(item.id)
         root.done()
     }
@@ -142,8 +153,10 @@ Item {
                     if (tab < 0) continue
                     const id = line.slice(0, tab)
                     try {
-                        const theme = Colors.fromMatugen(JSON.parse(line.slice(tab + 1)))
-                        if (theme) out.push({ id: id, label: root.prettyName(id), theme: theme })
+                        const json = JSON.parse(line.slice(tab + 1))
+                        const theme = Colors.fromMatugen(json)
+                        const mode = json.mode === "light" || json.is_dark_mode === false ? "light" : "dark"
+                        if (theme) out.push({ id: id, label: root.prettyName(id), theme: theme, mode: mode })
                     } catch (e) {
                         console.warn("Appearance: bad preset", id, e)
                     }
@@ -156,7 +169,7 @@ Item {
     // Colors matugen would generate for the wallpaper, without writing anything
     Process {
         id: wallpaperColors
-        command: ["matugen", "image", root.wallpaperPath, "--source-color-index", "0",
+        command: ["matugen", "image", root.wallpaperPath, "-m", root.mode, "--source-color-index", "0",
                   "--dry-run", "--json", "hex"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -187,6 +200,9 @@ Item {
         focus: true
         Keys.onEscapePressed: root.done()
         Keys.onTabPressed: root.tab = root.tab === "wallpapers" ? "themes" : "wallpapers"
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_L && root.tab === "themes") { root.light = !root.light; event.accepted = true }
+        }
         Keys.onReturnPressed: root.activate(root.selectedIndex)
         Keys.onEnterPressed: root.activate(root.selectedIndex)
         Keys.onLeftPressed: root.select(root.selectedIndex - 1)
@@ -240,10 +256,65 @@ Item {
 
             Text {
                 visible: root.tab === "themes"
-                text: "hover to preview · click to apply"
+                text: "hover to preview"
                 color: Colors.textMuted
                 font.family: Colors.fontFamily
                 font.pixelSize: 11
+            }
+
+            // Dark / Light: which themes are listed, and how "From wallpaper" is made
+            Rectangle {
+                visible: root.tab === "themes"
+                implicitWidth: modeRow.implicitWidth + 6
+                implicitHeight: 32
+                radius: 16
+                color: Colors.surface
+                Row {
+                    id: modeRow
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Repeater {
+                        model: [{ light: false, label: "Dark", glyph: 0xF0594 },
+                                { light: true, label: "Light", glyph: 0xF05A8 }]
+                        delegate: Rectangle {
+                            id: modeBtn
+                            required property var modelData
+                            readonly property bool current: root.light === modelData.light
+                            width: modeLabel.implicitWidth + 36
+                            height: 26
+                            radius: 13
+                            color: current ? Colors.accent : modeArea.containsMouse ? Colors.surfaceAlt : "transparent"
+                            Behavior on color { ColorAnimation { duration: 150 } }
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 5
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: String.fromCodePoint(modeBtn.modelData.glyph)
+                                    color: modeBtn.current ? Colors.background : Colors.textMuted
+                                    font.family: Colors.fontFamily
+                                    font.pixelSize: 13
+                                }
+                                Text {
+                                    id: modeLabel
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modeBtn.modelData.label
+                                    color: modeBtn.current ? Colors.background : Colors.text
+                                    font.family: Colors.fontFamily
+                                    font.pixelSize: 12
+                                    font.bold: modeBtn.current
+                                }
+                            }
+                            MouseArea {
+                                id: modeArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.light = modeBtn.modelData.light
+                            }
+                        }
+                    }
+                }
             }
 
             Rectangle {

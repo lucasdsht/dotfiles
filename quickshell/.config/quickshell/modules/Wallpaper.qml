@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "../theme"
 
 // Sets the wallpaper through the awww daemon (swww-compatible) and recolors
 // everything with matugen. Draws nothing: the pill's Appearance surface is
@@ -27,14 +28,21 @@ Scope {
         return " && { [ -w " + dst + " ] && cat " + quotedImg + " > " + dst + " || true; }"
     }
 
-    // Wallpaper + colors generated from it
-    function set(path) {
+    // "light" | "dark": the mode of the colors on screen now
+    function currentMode() {
+        return Colors.background.hslLightness > 0.5 ? "light" : "dark"
+    }
+
+    // Wallpaper + colors generated from it, light or dark (default: the
+    // current mode, so picking a wallpaper doesn't flip it)
+    function set(path, mode) {
         root.current = path
         root.activeScheme = ""
         const quoted = shellQuote(path)
         Quickshell.execDetached(["bash", "-c",
             "awww img " + quoted + " --transition-type wipe && " +
-            "matugen image " + quoted + " --source-color-index 0" + root.syncLogin(quoted)])
+            "matugen image " + quoted + " -m " + (mode === "light" ? "light" : mode === "dark" ? "dark" : root.currentMode()) +
+            " --source-color-index 0" + root.syncLogin(quoted)])
     }
 
     // Just the image: the current colors stay (the wallpaper browser's "Set")

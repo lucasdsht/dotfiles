@@ -144,8 +144,9 @@ Presets live in `matugen/.config/matugen/presets/`, each with a wallpaper in
   link to the dark twin's for now; replace the link with an image to change it)
 
 A light preset makes GTK apps and Brave / Chrome light too (`"mode": "light"`
-in its JSON). "From wallpaper" builds a dark theme from any image in
-`~/Pictures/Wallpapers`.
+in its JSON). The Themes tab has a **Dark / Light** toggle (or press `L`): it
+lists only that mode's presets, and "From wallpaper" builds a theme of that mode
+from the current wallpaper. Picking a wallpaper keeps the mode you're in.
 
 To theme another app, add a template to `matugen/.config/matugen/templates/` and
 an entry in `matugen/.config/matugen/config.toml` (with a `post_hook` if the app
