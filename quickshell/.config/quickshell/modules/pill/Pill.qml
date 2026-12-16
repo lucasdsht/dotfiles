@@ -52,8 +52,9 @@ PanelWindow {
     property bool hoverOpen: false
     property bool pointerInside: false
 
-    // The oldest queued notification is shown as a toast
-    readonly property var toast: notifications.queue.length > 0 ? notifications.queue[0] : null
+    // The newest queued notification is shown as a toast ("+N" for the rest)
+    readonly property var toast: notifications.queue.length > 0
+        ? notifications.queue[notifications.queue.length - 1] : null
 
     readonly property string mode: surface !== "" ? surface
                                  : osdKind !== "" ? "osd"
@@ -259,9 +260,10 @@ PanelWindow {
         }
     }
 
-    // Toast lifetime: the app's timeout, or toastDuration. A critical one stays
-    // until dismissed, unless others are waiting: then it gives way after
-    // criticalDuration (it's still in the history). Hovering the pill pauses it.
+    // Toast lifetime: the newest one's timeout (the app's, toastDuration, or
+    // criticalDuration for a critical one). When it runs out, every queued
+    // toast leaves together, so a burst never keeps the pill busy; they all
+    // stay in the history. A new arrival restarts it, hovering the pill pauses it.
     readonly property int criticalDuration: 10000
     readonly property bool toastCritical: !!win.toast && win.toast.urgency === NotificationUrgency.Critical
     Timer {
@@ -270,8 +272,7 @@ PanelWindow {
                 : win.toast && win.toast.expireTimeout > 0 ? win.toast.expireTimeout
                 : win.toastDuration
         running: !!win.toast && !win.pointerInside && win.mode === "toast"
-                 && (!win.toastCritical || win.notifications.queue.length > 1)
-        onTriggered: win.notifications.dismissPopup(win.toast)
+        onTriggered: win.notifications.dismissAllPopups()
     }
     onToastChanged: toastTimer.restart()
 
@@ -667,7 +668,7 @@ PanelWindow {
                 onClosed: if (win.toast) win.notifications.dismissPopup(win.toast)
             }
 
-            // more waiting behind this one
+            // older ones still queued (they leave with this one)
             PillText {
                 visible: win.notifications.queue.length > 1
                 anchors.right: parent.right

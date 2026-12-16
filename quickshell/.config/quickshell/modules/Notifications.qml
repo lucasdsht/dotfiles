@@ -26,6 +26,9 @@ Scope {
         root.queue = root.queue.filter(n => n !== notification)
     }
 
+    // Empty the toast queue at once (everything stays in history)
+    function dismissAllPopups() { root.queue = [] }
+
     function clearAll() {
         const list = server.trackedNotifications.values.slice()
         for (const n of list) n.dismiss()

@@ -16,9 +16,10 @@ Scope {
     property string errorText: ""
     property bool authenticating: false
     property string wallpaper: ""     // what awww shows, read when locking
+    property var notifications: null  // the Notifications service (history)
 
     function lock() {
-        if (root.locked) return
+        if (sessionLock.locked) return
         password = ""
         errorText = ""
         wallpaperQuery.running = true
@@ -98,6 +99,7 @@ Scope {
                 wallpaper: root.wallpaper
                 errorText: root.errorText
                 authenticating: root.authenticating
+                notifications: root.notifications
                 onSubmit: password => { root.password = password; root.tryUnlock() }
             }
 

@@ -55,6 +55,7 @@ ShellRoot {
 
     LockScreen {
         id: lockScreen
+        notifications: notifications
     }
 
     Wallpaper {

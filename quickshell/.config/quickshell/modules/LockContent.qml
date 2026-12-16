@@ -20,6 +20,37 @@ Item {
     property bool focusInput: true
     signal submit(string password)
 
+    // Notification history (the Notifications service), newest first. For
+    // privacy only the app, title and time show: set showNotificationContent
+    // to true to show the message text and pictures as well.
+    property var notifications: null
+    property bool showNotificationContent: false
+    readonly property var history: notifications
+        ? notifications.trackedNotifications.values.slice().reverse() : []
+    readonly property int historyShown: 5
+
+    // The panel shows for a few seconds after locking, a new notification
+    // or moving the mouse, then slides away (it stays while hovered).
+    property int notifSeconds: 6
+    property bool notifVisible: true
+    function revealNotifs() {
+        root.notifVisible = true
+        notifTimer.restart()
+    }
+    Timer {
+        id: notifTimer
+        interval: root.notifSeconds * 1000
+        running: true
+        onTriggered: if (!notifHover.hovered) root.notifVisible = false
+    }
+    onHistoryChanged: revealNotifs()
+
+    // any mouse movement brings it back (doesn't take clicks or focus)
+    HoverHandler {
+        id: screenHover
+        onPointChanged: root.revealNotifs()
+    }
+
     readonly property string user: Quickshell.env("USER")
     readonly property string avatar: Quickshell.env("HOME") + "/Pictures/avatar.png"
 
@@ -265,6 +296,101 @@ Item {
                 color: Colors.danger
                 font.family: Colors.fontFamily
                 font.pixelSize: 12
+                font.weight: Font.DemiBold
+            }
+        }
+
+        // ---- right: notification history ----
+        ColumnLayout {
+            id: notifCol
+            visible: root.history.length > 0 && root.width >= 1100 && opacity > 0
+            anchors.right: parent.right
+            anchors.rightMargin: root.notifVisible ? 48 : 8
+            opacity: root.notifVisible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
+            Behavior on anchors.rightMargin { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+
+            // hovering keeps it up; leaving restarts the countdown
+            HoverHandler {
+                id: notifHover
+                onHoveredChanged: if (!hovered) notifTimer.restart()
+            }
+            anchors.verticalCenter: parent.verticalCenter
+            width: 340
+            spacing: 8
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 6
+                Layout.bottomMargin: 2
+                spacing: 8
+                Text {
+                    text: Icons.bell
+                    color: Colors.accent
+                    font.family: Colors.fontFamily
+                    font.pixelSize: 15
+                }
+                Text {
+                    text: "Notifications"
+                    color: Colors.text
+                    font.family: Colors.fontFamily
+                    font.pixelSize: 14
+                    font.weight: Font.ExtraBold
+                }
+                Rectangle {
+                    implicitWidth: countText.implicitWidth + 14
+                    implicitHeight: 20
+                    radius: 10
+                    color: Qt.alpha(Colors.accent, 0.2)
+                    Text {
+                        id: countText
+                        anchors.centerIn: parent
+                        text: root.history.length
+                        color: Colors.accent
+                        font.family: Colors.fontFamily
+                        font.pixelSize: 11
+                        font.weight: Font.ExtraBold
+                    }
+                }
+                Item { Layout.fillWidth: true }
+            }
+
+            Repeater {
+                model: root.history.slice(0, root.historyShown)
+                delegate: Rectangle {
+                    id: notifItem
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: card.implicitHeight + 24
+                    radius: 18
+                    color: Qt.alpha(Colors.surface, 0.75)
+                    // older ones fade a little
+                    opacity: 1 - notifItem.index * 0.08
+
+                    NotifCard {
+                        id: card
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.margins: 12
+                        notification: notifItem.modelData
+                        arrived: root.notifications.arrivedAt(notifItem.modelData)
+                        interactive: false
+                        showActions: false
+                        showContent: root.showNotificationContent
+                        bodyLines: 2
+                    }
+                }
+            }
+
+            Text {
+                Layout.leftMargin: 6
+                visible: root.history.length > root.historyShown
+                text: "+" + (root.history.length - root.historyShown) + " more"
+                color: Colors.textMuted
+                font.family: Colors.fontFamily
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
             }
         }

@@ -87,7 +87,9 @@ shapes depending on what you're doing:
   playing, volume / Wi-Fi / battery, the system tray, then notifications,
   screenshot and power.
 - **OSD:** volume and brightness levels as you change them.
-- **Toasts:** incoming notifications. Screenshots get an image preview.
+- **Toasts:** incoming notifications. Screenshots get an image preview. The
+  newest one shows, with "+N" for the rest, and after about 5 seconds they all
+  leave together (hovering the pill pauses it). They stay in the history.
 - **Panels:**
   - launcher
   - dashboard: sliders, Wi-Fi and Bluetooth, system stats and a calendar
@@ -104,6 +106,12 @@ Outside the pill: a **file manager** window (Super+E), the **lock screen**
 clock, your avatar (`~/Pictures/avatar.png`), a password pill that shakes on a
 wrong password, and what's playing with the battery level. It uses the
 session-lock protocol, so the screen stays locked even if the shell crashes.
+
+On the right, the lock screen lists your 5 latest notifications, read-only. For
+privacy it shows only the app, title and time, not the message text or
+pictures: set `showNotificationContent: true` in `modules/LockContent.qml` to
+show everything. The list hides after `notifSeconds` (6) and comes back when you
+move the mouse or a notification arrives.
 
 ### Live theming
 

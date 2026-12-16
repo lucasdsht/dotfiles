@@ -20,6 +20,10 @@ Item {
     })
     property int bodyLines: 3
     property bool showActions: true
+    // The lock screen shows cards read-only and, by default, without their
+    // content (message text and image previews), for privacy.
+    property bool interactive: true
+    property bool showContent: true
 
     signal activated()    // clicked the card
     signal closed()       // clicked the x
@@ -29,8 +33,12 @@ Item {
     // (a missing themed icon renders as a magenta checkerboard otherwise).
     readonly property string iconSource: {
         const themed = name => name.length > 0 ? Quickshell.iconPath(name, true) : ""
-        for (const src of [root.n.image || "", root.n.appIcon || ""]) {
+        // the image is often content (a sender's avatar, a screenshot): only the
+        // app's own icon when content is hidden
+        for (const src of [root.showContent ? (root.n.image || "") : "", root.n.appIcon || ""]) {
             if (src.length === 0) continue
+            // a picture file (screenshot, avatar) is content too
+            if (!root.showContent && (src.startsWith("/") || src.startsWith("file:") || src.startsWith("image://icon//"))) continue
             if (src.startsWith("image://icon/")) {
                 const found = themed(src.slice(13).split("?")[0])
                 if (found) return found
@@ -50,6 +58,7 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        enabled: root.interactive
         cursorShape: Qt.PointingHandCursor
         onClicked: root.activated()
     }
@@ -114,6 +123,7 @@ Item {
                 }
 
                 Text {
+                    visible: root.interactive
                     text: Icons.close
                     color: closeArea.containsMouse ? Colors.text : Colors.textMuted
                     font.family: Colors.fontFamily
@@ -142,7 +152,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                visible: text.length > 0
+                visible: root.showContent && text.length > 0
                 text: root.n.body
                 textFormat: Text.StyledText
                 wrapMode: Text.Wrap
@@ -172,7 +182,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 4
                 Layout.preferredHeight: wide ? Math.min(150, width * previewImage.implicitHeight / previewImage.implicitWidth) : 0
-                visible: wide
+                visible: wide && root.showContent
 
                 Image {
                     id: previewImage
@@ -196,7 +206,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.topMargin: 4
                 spacing: 6
-                visible: root.showActions && actionRepeater.count > 0
+                visible: root.showActions && root.interactive && actionRepeater.count > 0
 
                 Repeater {
                     id: actionRepeater
