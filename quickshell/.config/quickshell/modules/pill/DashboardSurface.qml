@@ -26,8 +26,11 @@ Item {
     // A secured network was picked: show the password page instead
     readonly property var passwordNetwork: wifiState.pendingPasswordNetwork
 
-    implicitWidth: 420
-    implicitHeight: passwordNetwork ? passwordPage.implicitHeight : content.implicitHeight + 32
+    // controls on the left, the calendar on the right
+    readonly property int controlsWidth: 388
+    implicitWidth: passwordNetwork ? 420 : 16 + controlsWidth + 20 + calendar.implicitWidth + 16
+    implicitHeight: passwordNetwork ? passwordPage.implicitHeight
+                                    : Math.max(content.implicitHeight, calendar.implicitHeight) + 32
 
     // "" | "wifi" | "bluetooth": which picker is expanded under the toggles
     property string picker: ""
@@ -36,6 +39,7 @@ Item {
         root.picker = ""
         wifiState.pendingPasswordNetwork = null
         brightnessRead.running = true
+        calendar.reset()
         keys.forceActiveFocus()
     }
 
@@ -81,9 +85,9 @@ Item {
         id: content
         visible: root.passwordNetwork === null
         anchors.left: parent.left
-        anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 16
+        width: root.controlsWidth
         spacing: 14
 
         // ---------- header ----------
@@ -255,6 +259,24 @@ Item {
             Stat { Layout.fillWidth: true; icon: Icons.memory; label: "RAM"; value: stats.ramUsage }
             Stat { Layout.fillWidth: true; icon: Icons.disk; label: "Disk"; value: stats.diskUsage }
         }
+    }
+
+    // a thin divider between the controls and the calendar
+    Rectangle {
+        visible: root.passwordNetwork === null
+        x: 16 + root.controlsWidth + 10
+        y: 20
+        width: 1
+        height: root.height - 40
+        color: Qt.alpha(Colors.textMuted, 0.15)
+    }
+
+    CalendarPanel {
+        id: calendar
+        visible: root.passwordNetwork === null
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 16
     }
 
     // ================= components =================

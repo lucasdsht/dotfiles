@@ -27,6 +27,8 @@ Singleton {
     readonly property string bluetooth:   String.fromCodePoint(0xF00AF)
     readonly property string bluetoothOff: String.fromCodePoint(0xF00B2)
     readonly property string chevron:     String.fromCodePoint(0xF0142)
+    readonly property string chevronLeft: String.fromCodePoint(0xF0141)
+    readonly property string add:         String.fromCodePoint(0xF0415)
     readonly property string play:        String.fromCodePoint(0xF040A)
     readonly property string pause:       String.fromCodePoint(0xF03E4)
     readonly property string next:        String.fromCodePoint(0xF04AD)
