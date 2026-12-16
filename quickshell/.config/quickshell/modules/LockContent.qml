@@ -26,7 +26,7 @@ Item {
     property var notifications: null
     property bool showNotificationContent: false
     readonly property var history: notifications
-        ? notifications.trackedNotifications.values.slice().reverse() : []
+        ? notifications.history : []
     readonly property int historyShown: 5
 
     // The panel shows for a few seconds after locking, a new notification

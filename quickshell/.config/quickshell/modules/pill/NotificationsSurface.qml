@@ -14,7 +14,7 @@ Item {
     signal done()
 
     readonly property int maxListHeight: 420
-    readonly property var items: root.notifications.trackedNotifications.values.slice().reverse()
+    readonly property var items: root.notifications.history
 
     implicitWidth: 420
     implicitHeight: header.height + 28 + 12
@@ -92,7 +92,7 @@ Item {
                     arrived: root.notifications.arrivedAt(row.modelData)
                     bodyLines: 2
                     onActivated: { root.notifications.activate(row.modelData); root.done() }
-                    onClosed: row.modelData.dismiss()
+                    onClosed: root.notifications.dismiss(row.modelData)
                 }
             }
 
