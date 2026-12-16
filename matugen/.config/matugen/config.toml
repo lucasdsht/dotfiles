@@ -7,7 +7,21 @@ output_path = "~/.local/state/quickshell/theme.json"
 [templates.kitty]
 input_path = "~/.config/matugen/templates/kitty-colors.conf"
 output_path = "~/.config/kitty/colors-matugen.conf"
-post_hook = "kitty @ --to unix:/tmp/kitty-socket set-colors -a ~/.config/kitty/colors-matugen.conf"
+# kitty appends -<pid> to its socket name (listen_on in kitty.conf), so push
+# the colors to every running instance; -c also applies them to new windows
+post_hook = "for s in /tmp/kitty-socket-*; do kitty @ --to unix:$s set-colors -a -c ~/.config/kitty/colors-matugen.conf; done"
+
+[templates.hyprland]
+input_path = "~/.config/matugen/templates/hypr-colors.lua"
+output_path = "~/.config/hypr/colors-matugen.lua"
+# hyprland.lua loads this file at startup; push it into the running session too
+post_hook = "hyprctl eval \"dofile(os.getenv('HOME') .. '/.config/hypr/colors-matugen.lua')\""
+
+[templates.tmux]
+input_path = "~/.config/matugen/templates/tmux-colors.conf"
+output_path = "~/.config/tmux/colors-matugen.conf"
+# reload it into running tmux sessions (no-op when tmux isn't running)
+post_hook = "tmux source-file ~/.config/tmux/colors-matugen.conf 2>/dev/null || true"
 
 [templates.gtk3]
 input_path = "~/.config/matugen/templates/gtk3-colors.css"
